@@ -467,9 +467,370 @@
       .kpi-grid-5, .kpi-grid-4 { grid-template-columns: repeat(2, 1fr); }
       .grid-2, .grid-2-wide, .grid-3, .pred-split, .filter-bar { grid-template-columns: 1fr; }
     }
+
+    /* ================= CINEMATIC ENTERPRISE LAUNCH SHOWCASE ================= */
+    .hero-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: radial-gradient(ellipse 85% 65% at 50% 0%, rgba(59, 130, 246, 0.22), transparent 62%),
+                  radial-gradient(ellipse 70% 55% at 85% 85%, rgba(139, 92, 246, 0.18), transparent 60%),
+                  #050811;
+      overflow-y: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 20px;
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.55s;
+    }
+    .hero-overlay.hidden {
+      opacity: 0;
+      transform: scale(1.04);
+      visibility: hidden;
+      pointer-events: none;
+    }
+    #heroCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0.7;
+    }
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      max-width: 1060px;
+      width: 100%;
+      text-align: center;
+      margin: auto;
+    }
+    .hero-anim {
+      opacity: 0;
+      transform: translateY(22px);
+      animation: heroRise 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .d1 { animation-delay: 0.08s; }
+    .d2 { animation-delay: 0.22s; }
+    .d3 { animation-delay: 0.36s; }
+    .d4 { animation-delay: 0.50s; }
+    .d5 { animation-delay: 0.64s; }
+    .d6 { animation-delay: 0.78s; }
+    .d7 { animation-delay: 0.92s; }
+    @keyframes heroRise {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-uni-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(59, 130, 246, 0.38);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #cbd5e1;
+      letter-spacing: 0.6px;
+      margin-bottom: 18px;
+      box-shadow: 0 0 24px rgba(59, 130, 246, 0.2);
+    }
+    .hero-presenting {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 5.5px;
+      color: var(--cyan);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .hero-brand {
+      font-size: clamp(44px, 7vw, 76px);
+      font-weight: 900;
+      letter-spacing: -1.8px;
+      line-height: 1.04;
+      background: linear-gradient(110deg, #ffffff 15%, #60a5fa 42%, #22d3ee 62%, #a78bfa 85%, #ffffff 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: heroRise 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.22s forwards, shimmerText 6s linear infinite;
+      margin-bottom: 12px;
+      filter: drop-shadow(0 6px 28px rgba(59, 130, 246, 0.28));
+    }
+    @keyframes shimmerText {
+      to { background-position: 220% center; }
+    }
+    .hero-sub {
+      font-size: 16px;
+      color: #cbd5e1;
+      max-width: 680px;
+      margin: 0 auto 24px auto;
+      font-weight: 400;
+    }
+
+    /* Live Hero KPI Strip */
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      max-width: 780px;
+      margin: 0 auto 22px auto;
+    }
+    .hero-stat-card {
+      background: rgba(15, 23, 42, 0.68);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 14px;
+      padding: 15px 14px;
+      backdrop-filter: blur(14px);
+      transition: transform 0.22s ease, border-color 0.22s ease;
+    }
+    .hero-stat-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(6, 182, 212, 0.5);
+    }
+    .hero-stat-val {
+      font-size: 28px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      background: linear-gradient(135deg, #fff, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-stat-lbl {
+      font-size: 11.5px;
+      color: var(--text-dim);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    /* 3-Stage Hybrid Pipeline Strip */
+    .hero-pipe {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 26px;
+    }
+    .pipe-step {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 10px;
+      background: rgba(30, 41, 59, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      font-size: 12px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+    .pipe-num {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(59, 130, 246, 0.25);
+      color: #60a5fa;
+    }
+    .pipe-arrow { color: var(--cyan); font-weight: 800; font-size: 14px; }
+
+    /* Team Founders Showcase */
+    .team-lbl {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .member-card {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      border-radius: 13px;
+      padding: 14px 12px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      backdrop-filter: blur(12px);
+      transition: all 0.22s ease;
+    }
+    .member-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(139, 92, 246, 0.55);
+      box-shadow: 0 12px 28px rgba(59, 130, 246, 0.16);
+    }
+    .member-av {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: #fff;
+    }
+    .av-1 { background: linear-gradient(135deg, #3b82f6, #06b6d4); }
+    .av-2 { background: linear-gradient(135deg, #8b5cf6, #3b82f6); }
+    .av-3 { background: linear-gradient(135deg, #06b6d4, #10b981); }
+    .av-4 { background: linear-gradient(135deg, #6366f1, #ec4899); }
+    .member-name { font-size: 12.2px; font-weight: 700; color: #f8fafc; line-height: 1.25; }
+    .member-role { font-size: 10.5px; color: var(--cyan); font-weight: 600; margin-top: 2px; }
+    .member-id { font-size: 10px; color: var(--text-muted); margin-top: 1px; font-variant-numeric: tabular-nums; }
+
+    /* Hero CTA Buttons */
+    .hero-cta-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .btn-hero {
+      padding: 13px 28px;
+      font-size: 14.5px;
+      font-weight: 700;
+      border-radius: 11px;
+      border: none;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: #fff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.12) inset, 0 10px 30px rgba(59, 130, 246, 0.45);
+      transition: all 0.2s ease;
+    }
+    .btn-hero:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.22) inset, 0 14px 38px rgba(124, 58, 237, 0.55);
+    }
+    .btn-hero-sec {
+      padding: 13px 22px;
+      font-size: 13.5px;
+      font-weight: 600;
+      border-radius: 11px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(15, 23, 42, 0.72);
+      color: #e2e8f0;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-hero-sec:hover { border-color: var(--cyan); color: #fff; background: rgba(30, 41, 59, 0.85); }
+    .hero-advisor { font-size: 11.5px; color: var(--text-muted); }
+    .hero-advisor strong { color: #cbd5e1; }
+
+    @media (max-width: 900px) {
+      .hero-stats, .team-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .hero-stats, .team-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
+  <!-- ==================== CINEMATIC ENTERPRISE LAUNCH SHOWCASE ==================== -->
+  <div id="launchHero" class="hero-overlay">
+    <canvas id="heroCanvas"></canvas>
+    <div class="hero-inner">
+      <div class="hero-anim d1">
+        <span class="hero-uni-pill">
+          <span class="status-dot"></span>
+          UTeM FAIX &bull; BAXI 2123 COMPUTATIONAL INTELLIGENCE
+        </span>
+      </div>
+
+      <div class="hero-anim d2 hero-presenting">Presenting</div>
+      <h1 class="hero-anim d2 hero-brand">NEUROGEAR AI</h1>
+      <p class="hero-anim d3 hero-sub">
+        Enterprise Predictive Maintenance &amp; Cost-Optimal Repair Prioritisation for Industrial CNC Manufacturing — Powered by Hybrid Computational Intelligence.
+      </p>
+
+      <div class="hero-anim d4 hero-stats">
+        <div class="hero-stat-card">
+          <div class="hero-stat-val" id="hs-auc">97.04%</div>
+          <div class="hero-stat-lbl">MLP Predictive ROC-AUC</div>
+        </div>
+        <div class="hero-stat-card">
+          <div class="hero-stat-val" id="hs-saved">68.77%</div>
+          <div class="hero-stat-lbl">Total Maintenance Cost Saved</div>
+        </div>
+        <div class="hero-stat-card">
+          <div class="hero-stat-val" id="hs-rm">RM 233.1K</div>
+          <div class="hero-stat-lbl">Savings per 2,000 Machine Runs</div>
+        </div>
+      </div>
+
+      <div class="hero-anim d5 hero-pipe">
+        <div class="pipe-step"><span class="pipe-num">01</span> MLP Neural Network (Predict)</div>
+        <span class="pipe-arrow">&rarr;</span>
+        <div class="pipe-step"><span class="pipe-num">02</span> Mamdani Fuzzy Logic (Decide)</div>
+        <span class="pipe-arrow">&rarr;</span>
+        <div class="pipe-step"><span class="pipe-num">03</span> 7-Gene Genetic Algorithm (Optimise)</div>
+      </div>
+
+      <div class="hero-anim d6">
+        <div class="team-lbl">Engineered By Group NeuroGear</div>
+        <div class="team-grid">
+          <div class="member-card">
+            <div class="member-av av-1">RM</div>
+            <div>
+              <div class="member-name">Rubiggah A/P S Mageswaran</div>
+              <div class="member-role">Data Engineering &amp; EDA</div>
+              <div class="member-id">B152520072</div>
+            </div>
+          </div>
+          <div class="member-card">
+            <div class="member-av av-2">SP</div>
+            <div>
+              <div class="member-name">Samitha A/P Patchamuthu</div>
+              <div class="member-role">Neural Network (MLP)</div>
+              <div class="member-id">B152520073</div>
+            </div>
+          </div>
+          <div class="member-card">
+            <div class="member-av av-3">MP</div>
+            <div>
+              <div class="member-name">Mahesh A/L Paramasiva Thaver</div>
+              <div class="member-role">Fuzzy Intelligence &amp; Platform</div>
+              <div class="member-id">B152520026</div>
+            </div>
+          </div>
+          <div class="member-card">
+            <div class="member-av av-4">YS</div>
+            <div>
+              <div class="member-name">Yuvanraaj A/L Subramaniam</div>
+              <div class="member-role">Genetic Algorithm (GA)</div>
+              <div class="member-id">B152520081</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-anim d7 hero-cta-row">
+        <button class="btn-hero" onclick="enterPlatform('overview')">
+          <span>Launch Live AI Platform</span>
+          <span>&rarr;</span>
+        </button>
+        <button class="btn-hero-sec" onclick="enterPlatform('prediction')">
+          Try Live Machine Simulator
+        </button>
+      </div>
+
+      <div class="hero-anim d7 hero-advisor">
+        Supervised by <strong>Ts. Dr. Khaled Cesar Al-Saih</strong> &bull; Dataset: UCI AI4I 2020 Predictive Maintenance (10,000 CNC Runs)
+      </div>
+    </div>
+  </div>
+
   <div class="app-shell">
     <!-- ==================== COLLAPSIBLE SIDEBAR ==================== -->
     <aside class="sidebar" id="sidebar">
@@ -541,6 +902,7 @@
           </div>
         </div>
         <div class="topbar-right">
+          <button class="btn btn-sm" onclick="showShowcase()" title="Replay Presentation Intro">Presentation Intro</button>
           <div class="status-chip"><span class="status-dot"></span><span>Python MLP + Fuzzy + GA Live</span></div>
           <button class="icon-btn" id="notifBtn" title="Critical Machine Alerts">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
@@ -1633,7 +1995,89 @@
       `).join("");
     }
 
-    init();
+    // ================= CINEMATIC LAUNCH SHOWCASE & NEURAL CONSTELLATION =================
+    let heroAnimRunning = true;
+    let heroRafId = null;
+
+    function enterPlatform(targetPage) {
+      document.getElementById("launchHero").classList.add("hidden");
+      heroAnimRunning = false;
+      if (heroRafId) cancelAnimationFrame(heroRafId);
+      if (targetPage) goPage(targetPage);
+    }
+
+    function showShowcase() {
+      const hero = document.getElementById("launchHero");
+      hero.classList.remove("hidden");
+      heroAnimRunning = true;
+      startHeroConstellation();
+      if (DASH) animateHeroCounters(DASH.kpis);
+    }
+
+    function animateCounter(el, target, prefix, suffix, decimals, duration = 1100) {
+      const start = performance.now();
+      function step(now) {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const val = target * eased;
+        el.textContent = prefix + val.toFixed(decimals) + suffix;
+        if (t < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    function animateHeroCounters(k) {
+      animateCounter(document.getElementById("hs-auc"), k.roc_auc, "", "%", 2, 1100);
+      animateCounter(document.getElementById("hs-saved"), k.cost_saved_pct, "", "%", 2, 1250);
+      animateCounter(document.getElementById("hs-rm"), k.cost_saved_rm / 1000, "RM ", "K", 1, 1400);
+    }
+
+    function startHeroConstellation() {
+      const canvas = document.getElementById("heroCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      let W = canvas.width = window.innerWidth;
+      let H = canvas.height = window.innerHeight;
+      window.onresize = () => { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; };
+
+      const nodes = Array.from({ length: 48 }, () => ({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        vx: (Math.random() - 0.5) * 0.42,
+        vy: (Math.random() - 0.5) * 0.42,
+        r: Math.random() * 1.8 + 1.1,
+        c: Math.random() > 0.5 ? "#38bdf8" : "#8b5cf6"
+      }));
+
+      function draw() {
+        if (!heroAnimRunning) return;
+        ctx.clearRect(0, 0, W, H);
+        for (let i = 0; i < nodes.length; i++) {
+          const a = nodes[i];
+          a.x += a.vx; a.y += a.vy;
+          if (a.x < 0 || a.x > W) a.vx *= -1;
+          if (a.y < 0 || a.y > H) a.vy *= -1;
+
+          for (let j = i + 1; j < nodes.length; j++) {
+            const b = nodes[j];
+            const dist = Math.hypot(a.x - b.x, a.y - b.y);
+            if (dist < 145) {
+              ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - dist / 145) * 0.22})`;
+              ctx.lineWidth = 1;
+              ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+            }
+          }
+          ctx.fillStyle = a.c;
+          ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2); ctx.fill();
+        }
+        heroRafId = requestAnimationFrame(draw);
+      }
+      if (heroRafId) cancelAnimationFrame(heroRafId);
+      draw();
+    }
+
+    startHeroConstellation();
+    init().then(() => { if (DASH) animateHeroCounters(DASH.kpis); });
   </script>
 </body>
 </html>
