@@ -634,6 +634,90 @@
     }
     .pipe-arrow { color: var(--cyan); font-weight: 800; font-size: 14px; }
 
+    /* Holographic Rotating Neural-Gear Core */
+    .holo-core {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 12px auto;
+      position: relative;
+      display: grid;
+      place-items: center;
+    }
+    .holo-ring-1 {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(34, 211, 238, 0.6);
+      animation: spinCW 14s linear infinite;
+    }
+    .holo-ring-2 {
+      position: absolute;
+      inset: 7px;
+      border-radius: 50%;
+      border: 1.5px solid transparent;
+      border-top-color: #60a5fa;
+      border-bottom-color: #a78bfa;
+      animation: spinCCW 7s linear infinite;
+    }
+    .holo-center {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #06b6d4, #7c3aed);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 13px;
+      color: #fff;
+      box-shadow: 0 0 28px rgba(34, 211, 238, 0.65);
+      animation: corePulse 2.8s ease-in-out infinite;
+    }
+    @keyframes spinCW { to { transform: rotate(360deg); } }
+    @keyframes spinCCW { to { transform: rotate(-360deg); } }
+    @keyframes corePulse {
+      0%, 100% { box-shadow: 0 0 20px rgba(34, 211, 238, 0.55); transform: scale(1); }
+      50% { box-shadow: 0 0 36px rgba(139, 92, 246, 0.85); transform: scale(1.06); }
+    }
+
+    /* Live Telemetry Heartbeat Strip */
+    .telemetry-strip {
+      max-width: 780px;
+      margin: 0 auto 22px auto;
+      padding: 10px 18px;
+      border-radius: 12px;
+      background: rgba(8, 13, 26, 0.78);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      font-variant-numeric: tabular-nums;
+      backdrop-filter: blur(12px);
+    }
+    .tele-wave { width: 110px; height: 24px; display: block; }
+    .tele-item { display: flex; align-items: center; gap: 6px; color: #94a3b8; }
+    .tele-item strong { color: #e2e8f0; font-weight: 700; }
+
+    /* Spotlight Glass Effect (Apple VisionOS / Linear style) */
+    .spot-card {
+      position: relative;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+    .spot-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(56, 189, 248, 0.18), transparent 65%);
+    }
+    .spot-card:hover::after { opacity: 1; }
+
     /* Team Founders Showcase */
     .team-lbl {
       font-size: 10.5px;
@@ -647,33 +731,34 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 12px;
-      margin-bottom: 24px;
+      margin-bottom: 26px;
     }
     .member-card {
-      background: rgba(15, 23, 42, 0.72);
-      border: 1px solid rgba(148, 163, 184, 0.15);
-      border-radius: 13px;
-      padding: 14px 12px;
+      background: rgba(15, 23, 42, 0.74);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 14px;
+      padding: 14px 13px;
       text-align: left;
       display: flex;
-      align-items: center;
-      gap: 11px;
-      backdrop-filter: blur(12px);
-      transition: all 0.22s ease;
+      flex-direction: column;
+      gap: 8px;
+      backdrop-filter: blur(14px);
+      cursor: pointer;
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
     }
     .member-card:hover {
-      transform: translateY(-4px);
-      border-color: rgba(139, 92, 246, 0.55);
-      box-shadow: 0 12px 28px rgba(59, 130, 246, 0.16);
+      border-color: rgba(34, 211, 238, 0.55);
+      box-shadow: 0 14px 32px rgba(59, 130, 246, 0.22);
     }
+    .member-top { display: flex; align-items: center; gap: 10px; }
     .member-av {
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       flex-shrink: 0;
       border-radius: 10px;
       display: grid;
       place-items: center;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 800;
       color: #fff;
     }
@@ -681,50 +766,61 @@
     .av-2 { background: linear-gradient(135deg, #8b5cf6, #3b82f6); }
     .av-3 { background: linear-gradient(135deg, #06b6d4, #10b981); }
     .av-4 { background: linear-gradient(135deg, #6366f1, #ec4899); }
-    .member-name { font-size: 12.2px; font-weight: 700; color: #f8fafc; line-height: 1.25; }
-    .member-role { font-size: 10.5px; color: var(--cyan); font-weight: 600; margin-top: 2px; }
-    .member-id { font-size: 10px; color: var(--text-muted); margin-top: 1px; font-variant-numeric: tabular-nums; }
+    .member-name { font-size: 12px; font-weight: 700; color: #f8fafc; line-height: 1.25; }
+    .member-id { font-size: 10px; color: var(--text-muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .member-role-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 6px;
+      padding: 3px 8px;
+    }
+    .member-desc { font-size: 11px; color: #94a3b8; line-height: 1.35; }
 
-    /* Hero CTA Buttons */
+    /* Single Iconic Animated-Beam CTA Button */
     .hero-cta-row {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 12px;
-      flex-wrap: wrap;
       margin-bottom: 16px;
     }
+    .btn-hero-wrap {
+      position: relative;
+      display: inline-block;
+      padding: 2px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, #3b82f6, #06b6d4, #8b5cf6, #3b82f6);
+      background-size: 250% 100%;
+      animation: beamMove 3.2s linear infinite;
+      box-shadow: 0 12px 38px rgba(59, 130, 246, 0.42);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn-hero-wrap:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 16px 46px rgba(6, 182, 212, 0.55);
+    }
+    @keyframes beamMove { to { background-position: 250% 0; } }
     .btn-hero {
-      padding: 13px 28px;
-      font-size: 14.5px;
-      font-weight: 700;
-      border-radius: 11px;
+      padding: 14px 36px;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      border-radius: 12px;
       border: none;
-      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      background: linear-gradient(135deg, #0b132b 0%, #172554 55%, #1e1b4b 100%);
       color: #fff;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 9px;
-      box-shadow: 0 0 0 1px rgba(255,255,255,0.12) inset, 0 10px 30px rgba(59, 130, 246, 0.45);
-      transition: all 0.2s ease;
+      gap: 10px;
     }
-    .btn-hero:hover {
-      transform: translateY(-2px) scale(1.02);
-      box-shadow: 0 0 0 1px rgba(255,255,255,0.22) inset, 0 14px 38px rgba(124, 58, 237, 0.55);
-    }
-    .btn-hero-sec {
-      padding: 13px 22px;
-      font-size: 13.5px;
-      font-weight: 600;
-      border-radius: 11px;
-      border: 1px solid rgba(148, 163, 184, 0.28);
-      background: rgba(15, 23, 42, 0.72);
-      color: #e2e8f0;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    .btn-hero-sec:hover { border-color: var(--cyan); color: #fff; background: rgba(30, 41, 59, 0.85); }
+    .btn-hero .arrow-glide { transition: transform 0.2s ease; color: #38bdf8; font-size: 17px; }
+    .btn-hero-wrap:hover .arrow-glide { transform: translateX(5px); }
     .hero-advisor { font-size: 11.5px; color: var(--text-muted); }
     .hero-advisor strong { color: #cbd5e1; }
 
@@ -742,6 +838,11 @@
     <canvas id="heroCanvas"></canvas>
     <div class="hero-inner">
       <div class="hero-anim d1">
+        <div class="holo-core">
+          <div class="holo-ring-1"></div>
+          <div class="holo-ring-2"></div>
+          <div class="holo-center">NG</div>
+        </div>
         <span class="hero-uni-pill">
           <span class="status-dot"></span>
           UTeM FAIX &bull; BAXI 2123 COMPUTATIONAL INTELLIGENCE
@@ -751,82 +852,97 @@
       <div class="hero-anim d2 hero-presenting">Presenting</div>
       <h1 class="hero-anim d2 hero-brand">NEUROGEAR AI</h1>
       <p class="hero-anim d3 hero-sub">
-        Enterprise Predictive Maintenance &amp; Cost-Optimal Repair Prioritisation for Industrial CNC Manufacturing — Powered by Hybrid Computational Intelligence.
+        Zero Unplanned Downtime. Enterprise Predictive Maintenance &amp; Cost-Optimal Repair Prioritisation for Industrial CNC Manufacturing.
       </p>
 
+      <!-- Live Telemetry Heartbeat Strip -->
+      <div class="hero-anim d3 telemetry-strip">
+        <div class="tele-item"><span class="status-dot"></span><strong>LIVE ENGINE</strong></div>
+        <canvas id="teleWave" class="tele-wave" width="110" height="24"></canvas>
+        <div class="tele-item">SPINDLE <strong id="tele-rpm">1,540 RPM</strong></div>
+        <div class="tele-item">TORQUE <strong id="tele-tq">42.8 Nm</strong></div>
+        <div class="tele-item">DATASET <strong>10,000 CNC RUNS</strong></div>
+      </div>
+
       <div class="hero-anim d4 hero-stats">
-        <div class="hero-stat-card">
+        <div class="hero-stat-card spot-card">
           <div class="hero-stat-val" id="hs-auc">97.04%</div>
           <div class="hero-stat-lbl">MLP Predictive ROC-AUC</div>
         </div>
-        <div class="hero-stat-card">
+        <div class="hero-stat-card spot-card">
           <div class="hero-stat-val" id="hs-saved">68.77%</div>
           <div class="hero-stat-lbl">Total Maintenance Cost Saved</div>
         </div>
-        <div class="hero-stat-card">
+        <div class="hero-stat-card spot-card">
           <div class="hero-stat-val" id="hs-rm">RM 233.1K</div>
           <div class="hero-stat-lbl">Savings per 2,000 Machine Runs</div>
         </div>
       </div>
 
-      <div class="hero-anim d5 hero-pipe">
-        <div class="pipe-step"><span class="pipe-num">01</span> MLP Neural Network (Predict)</div>
-        <span class="pipe-arrow">&rarr;</span>
-        <div class="pipe-step"><span class="pipe-num">02</span> Mamdani Fuzzy Logic (Decide)</div>
-        <span class="pipe-arrow">&rarr;</span>
-        <div class="pipe-step"><span class="pipe-num">03</span> 7-Gene Genetic Algorithm (Optimise)</div>
-      </div>
-
       <div class="hero-anim d6">
-        <div class="team-lbl">Engineered By Group NeuroGear</div>
+        <div class="team-lbl">Engineered By Group NeuroGear &bull; Click Any Member to Open Their AI Module</div>
         <div class="team-grid">
-          <div class="member-card">
-            <div class="member-av av-1">RM</div>
-            <div>
-              <div class="member-name">Rubiggah A/P S Mageswaran</div>
-              <div class="member-role">Data Engineering &amp; EDA</div>
-              <div class="member-id">B152520072</div>
+          <div class="member-card spot-card" onclick="enterPlatform('dataset')" title="Open Dataset Management">
+            <div class="member-top">
+              <div class="member-av av-1">RM</div>
+              <div>
+                <div class="member-name">RUBIGGAH A/P S MAGESWARAN</div>
+                <div class="member-id">B152520072</div>
+              </div>
             </div>
+            <div class="member-role-badge"><span>01 &bull; Dataset</span><span>&rarr;</span></div>
+            <div class="member-desc">Prepare the dataset and input features.</div>
           </div>
-          <div class="member-card">
-            <div class="member-av av-2">SP</div>
-            <div>
-              <div class="member-name">Samitha A/P Patchamuthu</div>
-              <div class="member-role">Neural Network (MLP)</div>
-              <div class="member-id">B152520073</div>
+
+          <div class="member-card spot-card" onclick="enterPlatform('performance')" title="Open Neural Network Performance">
+            <div class="member-top">
+              <div class="member-av av-2">SP</div>
+              <div>
+                <div class="member-name">SAMITHA A/P PATCHAMUTHU</div>
+                <div class="member-id">B152520073</div>
+              </div>
             </div>
+            <div class="member-role-badge"><span>02 &bull; Neural Network</span><span>&rarr;</span></div>
+            <div class="member-desc">Build and test the MLP model.</div>
           </div>
-          <div class="member-card">
-            <div class="member-av av-3">MP</div>
-            <div>
-              <div class="member-name">Mahesh A/L Paramasiva Thaver</div>
-              <div class="member-role">Fuzzy Intelligence &amp; Platform</div>
-              <div class="member-id">B152520026</div>
+
+          <div class="member-card spot-card" onclick="enterPlatform('fuzzy')" title="Open Fuzzy Intelligence Studio">
+            <div class="member-top">
+              <div class="member-av av-3">MP</div>
+              <div>
+                <div class="member-name">MAHESH A/L PARAMASIVA THAVER</div>
+                <div class="member-id">B152520026</div>
+              </div>
             </div>
+            <div class="member-role-badge"><span>03 &bull; Fuzzy Logic</span><span>&rarr;</span></div>
+            <div class="member-desc">Create the fuzzy sets, rules and maintenance actions.</div>
           </div>
-          <div class="member-card">
-            <div class="member-av av-4">YS</div>
-            <div>
-              <div class="member-name">Yuvanraaj A/L Subramaniam</div>
-              <div class="member-role">Genetic Algorithm (GA)</div>
-              <div class="member-id">B152520081</div>
+
+          <div class="member-card spot-card" onclick="enterPlatform('ga')" title="Open Genetic Algorithm Optimiser">
+            <div class="member-top">
+              <div class="member-av av-4">YS</div>
+              <div>
+                <div class="member-name">YUVANRAAJ A/L SUBRAMANIAM</div>
+                <div class="member-id">B152520081</div>
+              </div>
             </div>
+            <div class="member-role-badge"><span>04 &bull; Genetic Algorithm</span><span>&rarr;</span></div>
+            <div class="member-desc">Tune the fuzzy settings and help connect the full system.</div>
           </div>
         </div>
       </div>
 
       <div class="hero-anim d7 hero-cta-row">
-        <button class="btn-hero" onclick="enterPlatform('overview')">
-          <span>Launch Live AI Platform</span>
-          <span>&rarr;</span>
-        </button>
-        <button class="btn-hero-sec" onclick="enterPlatform('prediction')">
-          Try Live Machine Simulator
-        </button>
+        <div class="btn-hero-wrap">
+          <button class="btn-hero" onclick="enterPlatform('overview')">
+            <span>Enter NeuroGear Command Center</span>
+            <span class="arrow-glide">&rarr;</span>
+          </button>
+        </div>
       </div>
 
       <div class="hero-anim d7 hero-advisor">
-        Supervised by <strong>Ts. Dr. Khaled Cesar Al-Saih</strong> &bull; Dataset: UCI AI4I 2020 Predictive Maintenance (10,000 CNC Runs)
+        Supervised by <strong>Ts. Dr. Khaled Cesar Al-Saih</strong> &bull; UCI AI4I 2020 Predictive Maintenance Platform
       </div>
     </div>
   </div>
@@ -2040,14 +2156,24 @@
       let H = canvas.height = window.innerHeight;
       window.onresize = () => { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; };
 
-      const nodes = Array.from({ length: 48 }, () => ({
+      const nodes = Array.from({ length: 52 }, () => ({
         x: Math.random() * W,
         y: Math.random() * H,
-        vx: (Math.random() - 0.5) * 0.42,
-        vy: (Math.random() - 0.5) * 0.42,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: (Math.random() - 0.5) * 0.45,
         r: Math.random() * 1.8 + 1.1,
         c: Math.random() > 0.5 ? "#38bdf8" : "#8b5cf6"
       }));
+
+      const mouse = { x: -999, y: -999 };
+      const heroEl = document.getElementById("launchHero");
+      heroEl.onmousemove = (e) => { mouse.x = e.clientX; mouse.y = e.clientY; };
+      heroEl.onmouseleave = () => { mouse.x = -999; mouse.y = -999; };
+
+      // Live Telemetry Waveform Canvas
+      const waveCan = document.getElementById("teleWave");
+      const wCtx = waveCan ? waveCan.getContext("2d") : null;
+      let phase = 0;
 
       function draw() {
         if (!heroAnimRunning) return;
@@ -2057,6 +2183,14 @@
           a.x += a.vx; a.y += a.vy;
           if (a.x < 0 || a.x > W) a.vx *= -1;
           if (a.y < 0 || a.y > H) a.vy *= -1;
+
+          // Interactive glow lines to mouse cursor
+          const md = Math.hypot(a.x - mouse.x, a.y - mouse.y);
+          if (md < 175) {
+            ctx.strokeStyle = `rgba(167, 139, 250, ${(1 - md / 175) * 0.45})`;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
+          }
 
           for (let j = i + 1; j < nodes.length; j++) {
             const b = nodes[j];
@@ -2070,11 +2204,52 @@
           ctx.fillStyle = a.c;
           ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2); ctx.fill();
         }
+
+        // Animate CNC Heartbeat Pulse Wave
+        if (wCtx) {
+          phase += 0.11;
+          wCtx.clearRect(0, 0, 110, 24);
+          wCtx.strokeStyle = "#22d3ee";
+          wCtx.lineWidth = 1.8;
+          wCtx.beginPath();
+          for (let x = 0; x <= 110; x += 2) {
+            const y = 12 + Math.sin(x * 0.14 + phase) * 5.5 + Math.sin(x * 0.35 - phase * 1.4) * 2.5;
+            if (x === 0) wCtx.moveTo(x, y); else wCtx.lineTo(x, y);
+          }
+          wCtx.stroke();
+        }
         heroRafId = requestAnimationFrame(draw);
       }
       if (heroRafId) cancelAnimationFrame(heroRafId);
       draw();
     }
+
+    // 3D Tilt + Cursor Spotlight on Glass Cards
+    document.querySelectorAll(".spot-card").forEach(card => {
+      card.addEventListener("mousemove", (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        card.style.setProperty("--mx", x + "px");
+        card.style.setProperty("--my", y + "px");
+        const rx = ((y / rect.height) - 0.5) * -8;
+        const ry = ((x / rect.width) - 0.5) * 8;
+        card.style.transform = `perspective(700px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-3px)`;
+      });
+      card.addEventListener("mouseleave", () => {
+        card.style.transform = "";
+      });
+    });
+
+    // Cycle live real machine telemetry snippet in heartbeat strip
+    setInterval(() => {
+      if (!heroAnimRunning || !DASH || !DASH.top_risk || !DASH.top_risk.length) return;
+      const sample = DASH.top_risk[Math.floor(Math.random() * DASH.top_risk.length)];
+      const rpmEl = document.getElementById("tele-rpm");
+      const tqEl = document.getElementById("tele-tq");
+      if (rpmEl) rpmEl.textContent = sample.rpm.toLocaleString() + " RPM";
+      if (tqEl) tqEl.textContent = sample.torque + " Nm";
+    }, 2600);
 
     startHeroConstellation();
     init().then(() => { if (DASH) animateHeroCounters(DASH.kpis); });
