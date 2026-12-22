@@ -24,10 +24,10 @@ Industrial CNC milling factories face costly trade-offs between **unplanned equi
 
 ```mermaid
 flowchart LR
-    A["7 Scaled CNC Sensors<br/>(Temp, RPM, Torque, Wear)"] --> B["1. MLP Neural Network<br/>(32 → 16 ReLU → Sigmoid)<br/>Outputs p_fail"]
-    B --> C["2. Mamdani Fuzzy System<br/>(5 IF-THEN Rules + Centroid)<br/>Outputs Urgency 0–100"]
-    C --> D["Factory Decision<br/>No Action / Inspect / Immediate"]
-    E["3. 7-Gene Genetic Algorithm<br/>Tunes Fuzzy Membership Sets<br/>to Minimise RM Cost"] -.-> C
+    A["7 Scaled CNC Sensors"] --> B["1. MLP Neural Network (32-16)"]
+    B --> C["2. Mamdani Fuzzy System (5 Rules)"]
+    C --> D["Factory Action: No Action / Inspect / Immediate"]
+    E["3. 7-Gene Genetic Algorithm (RM Cost Tuning)"] -.-> C
 ```
 
 ---
