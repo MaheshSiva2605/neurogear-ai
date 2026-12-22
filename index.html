@@ -1551,11 +1551,15 @@
       2: '<span class="pill pill-rose">Immediate</span>'
     };
 
-    function goPage(key) {
+    function goPage(key, pushHistory = true) {
+      if (!PAGE_META[key]) key = "overview";
       document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.page === key));
       document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === "page-" + key));
       document.getElementById("topbarTitle").textContent = PAGE_META[key][0];
       document.getElementById("topbarSub").textContent = PAGE_META[key][1];
+      if (pushHistory && location.hash !== "#" + key) {
+        history.pushState({ view: "app", page: key }, "", "#" + key);
+      }
       if (key === "analytics") fetchAnalytics();
       if (key === "prediction" || key === "fuzzy") runPrediction();
     }
@@ -2115,20 +2119,47 @@
     let heroAnimRunning = true;
     let heroRafId = null;
 
-    function enterPlatform(targetPage) {
+    function enterPlatform(targetPage = "overview", pushHistory = true) {
       document.getElementById("launchHero").classList.add("hidden");
       heroAnimRunning = false;
       if (heroRafId) cancelAnimationFrame(heroRafId);
-      if (targetPage) goPage(targetPage);
+      goPage(targetPage || "overview", pushHistory);
     }
 
-    function showShowcase() {
+    function showShowcase(pushHistory = true) {
       const hero = document.getElementById("launchHero");
       hero.classList.remove("hidden");
       heroAnimRunning = true;
       startHeroConstellation();
       if (DASH) animateHeroCounters(DASH.kpis);
+      if (pushHistory && location.hash !== "#showcase") {
+        history.pushState({ view: "showcase" }, "", "#showcase");
+      }
     }
+
+    // Browser Back / Forward Button Support (keeps user inside NEUROGEAR AI!)
+    window.addEventListener("popstate", (e) => {
+      const st = e.state;
+      const hashPage = location.hash.replace("#", "");
+      if (st && st.view === "app" && PAGE_META[st.page]) {
+        enterPlatform(st.page, false);
+      } else if (hashPage && PAGE_META[hashPage]) {
+        enterPlatform(hashPage, false);
+      } else {
+        showShowcase(false);
+      }
+    });
+
+    // Initialise browser history state cleanly on first load
+    (function initHistoryState() {
+      const h = location.hash.replace("#", "");
+      if (h && PAGE_META[h]) {
+        history.replaceState({ view: "app", page: h }, "", "#" + h);
+        enterPlatform(h, false);
+      } else {
+        history.replaceState({ view: "showcase" }, "", "#showcase");
+      }
+    })();
 
     function animateCounter(el, target, prefix, suffix, decimals, duration = 1100) {
       const start = performance.now();
