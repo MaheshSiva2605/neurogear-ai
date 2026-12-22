@@ -1,0 +1,1639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEUROGEAR AI — Intelligent Predictive Maintenance Platform</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-base: #070b14;
+      --bg-sidebar: #0b1020;
+      --bg-card: rgba(15, 23, 42, 0.72);
+      --bg-card-solid: #0f172a;
+      --bg-elevated: rgba(30, 41, 59, 0.55);
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.24);
+      --text: #f1f5f9;
+      --text-dim: #94a3b8;
+      --text-muted: #64748b;
+      --blue: #3b82f6;
+      --cyan: #06b6d4;
+      --violet: #8b5cf6;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --sidebar-w: 248px;
+      --sidebar-collapsed: 72px;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(ellipse 70% 50% at 15% 0%, rgba(59, 130, 246, 0.11), transparent 60%),
+        radial-gradient(ellipse 60% 45% at 85% 5%, rgba(139, 92, 246, 0.09), transparent 55%);
+      background-attachment: fixed;
+      color: var(--text);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* App Shell */
+    .app-shell { display: flex; min-height: 100vh; }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 40;
+      transition: width 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+      backdrop-filter: blur(16px);
+    }
+    .sidebar.collapsed { width: var(--sidebar-collapsed); }
+    .sidebar.collapsed .hide-collapsed { display: none; }
+    .sidebar.collapsed .nav-item { justify-content: center; padding: 10px; }
+    .sidebar.collapsed .brand-wrap { justify-content: center; padding: 18px 10px; }
+    .sidebar.collapsed .profile-box { justify-content: center; padding: 12px 8px; }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 18px 18px 16px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .logo-mark {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--blue), var(--violet));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 13px;
+      color: #fff;
+      box-shadow: 0 0 20px rgba(59, 130, 246, 0.35);
+    }
+    .brand-name { font-size: 14.5px; font-weight: 800; letter-spacing: 0.4px; color: #fff; }
+    .brand-tag { font-size: 10.5px; color: var(--cyan); font-weight: 600; letter-spacing: 0.3px; }
+
+    .nav-list {
+      flex: 1;
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow-y: auto;
+    }
+    .nav-section-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: var(--text-muted);
+      padding: 10px 10px 4px 10px;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-dim);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.16s ease;
+      width: 100%;
+    }
+    .nav-item svg { width: 17px; height: 17px; flex-shrink: 0; stroke-width: 1.9; }
+    .nav-item:hover {
+      background: rgba(148, 163, 184, 0.08);
+      color: #fff;
+    }
+    .nav-item.active {
+      background: linear-gradient(90deg, rgba(59, 130, 246, 0.18), rgba(139, 92, 246, 0.12));
+      border-color: rgba(59, 130, 246, 0.35);
+      color: #fff;
+      font-weight: 600;
+    }
+    .nav-item.active svg { color: var(--cyan); }
+
+    .profile-box {
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .avatar {
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* Main Workspace */
+    .main-wrap {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      transition: margin-left 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .sidebar.collapsed ~ .main-wrap { margin-left: var(--sidebar-collapsed); }
+
+    /* Top Bar */
+    .topbar {
+      height: 60px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(7, 11, 20, 0.72);
+      backdrop-filter: blur(14px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(30, 41, 59, 0.45);
+      color: var(--text-dim);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.15s;
+      position: relative;
+    }
+    .icon-btn:hover { color: #fff; border-color: var(--border-strong); background: rgba(51, 65, 85, 0.55); }
+    .page-heading { font-size: 15.5px; font-weight: 700; color: #fff; }
+    .page-crumb { font-size: 11.5px; color: var(--text-muted); }
+
+    .topbar-right { display: flex; align-items: center; gap: 10px; }
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #cbd5e1;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+    .notif-dot {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--rose);
+    }
+    .notif-pop {
+      position: absolute;
+      top: 52px;
+      right: 24px;
+      width: 320px;
+      background: #0f172a;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      display: none;
+      z-index: 60;
+    }
+    .notif-pop.open { display: block; }
+
+    /* Content */
+    .content {
+      padding: 22px 24px 36px 24px;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .page { display: none; }
+    .page.active { display: block; animation: fadeSlide 0.2s ease; }
+    @keyframes fadeSlide { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      backdrop-filter: blur(12px);
+      transition: border-color 0.2s;
+    }
+    .card:hover { border-color: rgba(148, 163, 184, 0.22); }
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .card-title { font-size: 14px; font-weight: 700; color: #f8fafc; }
+    .card-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+
+    /* Grids */
+    .kpi-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+    .kpi-grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 18px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    .grid-2-wide { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; margin-bottom: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
+    .stack { display: flex; flex-direction: column; gap: 16px; }
+
+    /* KPI Card */
+    .kpi {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--blue), var(--cyan));
+      opacity: 0.7;
+    }
+    .kpi.kpi-emerald::before { background: linear-gradient(90deg, var(--emerald), var(--cyan)); }
+    .kpi.kpi-violet::before { background: linear-gradient(90deg, var(--violet), var(--blue)); }
+    .kpi.kpi-rose::before { background: linear-gradient(90deg, var(--rose), var(--amber)); }
+    .kpi-lbl { font-size: 11.5px; font-weight: 600; color: var(--text-dim); margin-bottom: 8px; }
+    .kpi-val { font-size: 24px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; letter-spacing: -0.5px; }
+    .kpi-foot { font-size: 11.5px; margin-top: 6px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+
+    /* Pills & Badges */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .pill-green { background: rgba(16, 185, 129, 0.14); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.25); }
+    .pill-amber { background: rgba(245, 158, 11, 0.14); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.25); }
+    .pill-rose { background: rgba(244, 63, 94, 0.15); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.28); }
+    .pill-blue { background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.28); }
+    .pill-violet { background: rgba(139, 92, 246, 0.15); color: #a78bfa; border: 1px solid rgba(139, 92, 246, 0.28); }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: rgba(30, 41, 59, 0.65);
+      color: #f8fafc;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn:hover { background: rgba(51, 65, 85, 0.8); border-color: rgba(148, 163, 184, 0.4); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--blue), var(--violet));
+      border: none;
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(59, 130, 246, 0.35);
+    }
+    .btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); }
+    .btn-sm { padding: 5px 10px; font-size: 11.5px; border-radius: 6px; }
+
+    input[type="text"], input[type="number"], select {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: rgba(15, 23, 42, 0.9);
+      color: #f8fafc;
+      font-size: 12.5px;
+      outline: none;
+    }
+    input[type="text"]:focus, select:focus { border-color: var(--blue); }
+    input[type="range"] { width: 100%; accent-color: var(--cyan); cursor: pointer; }
+
+    /* Tables */
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th {
+      text-align: left;
+      padding: 9px 10px;
+      color: var(--text-dim);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.65);
+    }
+    td {
+      padding: 9px 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+      color: #e2e8f0;
+      font-variant-numeric: tabular-nums;
+    }
+    tr:hover td { background: rgba(59, 130, 246, 0.06); }
+    tr.win-row td { background: rgba(16, 185, 129, 0.1); font-weight: 700; color: #fff; }
+
+    /* Form Controls */
+    .ctrl { margin-bottom: 13px; }
+    .ctrl-top { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; color: var(--text-dim); font-weight: 600; }
+    .ctrl-val { color: var(--cyan); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .seg-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .seg-btn {
+      padding: 7px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: rgba(15, 23, 42, 0.7);
+      color: var(--text-dim);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: rgba(59, 130, 246, 0.22);
+      border-color: var(--blue);
+      color: #fff;
+    }
+
+    /* Prediction Gauge & Output Split */
+    .pred-split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+    .pred-box {
+      border-radius: 12px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.85);
+    }
+    .rec-box.act-0 { border-color: rgba(16, 185, 129, 0.45); background: linear-gradient(145deg, rgba(16, 185, 129, 0.12), rgba(15, 23, 42, 0.9)); }
+    .rec-box.act-1 { border-color: rgba(245, 158, 11, 0.45); background: linear-gradient(145deg, rgba(245, 158, 11, 0.12), rgba(15, 23, 42, 0.9)); }
+    .rec-box.act-2 { border-color: rgba(244, 63, 94, 0.5); background: linear-gradient(145deg, rgba(244, 63, 94, 0.14), rgba(15, 23, 42, 0.9)); }
+
+    .urg-bar {
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #10b981 0%, #10b981 35%, #f59e0b 35%, #f59e0b 65%, #f43f5e 65%, #f43f5e 100%);
+      position: relative;
+      margin: 10px 0 6px 0;
+    }
+    .urg-pin {
+      position: absolute;
+      top: -4px;
+      width: 6px;
+      height: 18px;
+      border-radius: 3px;
+      background: #fff;
+      box-shadow: 0 0 8px #fff;
+      transform: translateX(-50%);
+      transition: left 0.25s ease;
+    }
+
+    /* Rule Bars */
+    .rule-item { margin-bottom: 11px; }
+    .rule-meta { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; color: #cbd5e1; }
+    .rule-track { height: 7px; background: rgba(148, 163, 184, 0.14); border-radius: 999px; overflow: hidden; }
+    .rule-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+
+    /* Fuzzy Canvases */
+    .canvas-box {
+      background: rgba(8, 13, 26, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .canvas-box canvas { width: 100%; height: 165px; display: block; }
+
+    /* Dropzone */
+    .dropzone {
+      border: 1.5px dashed rgba(59, 130, 246, 0.45);
+      border-radius: 12px;
+      padding: 26px 18px;
+      text-align: center;
+      background: rgba(59, 130, 246, 0.05);
+      cursor: pointer;
+      transition: 0.18s;
+    }
+    .dropzone:hover { border-color: var(--cyan); background: rgba(6, 182, 212, 0.08); }
+
+    .chart-h { position: relative; height: 250px; width: 100%; }
+    .chart-sm { position: relative; height: 215px; width: 100%; }
+    .filter-bar { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr 1fr auto; gap: 10px; align-items: end; margin-bottom: 14px; }
+
+    @media (max-width: 1100px) {
+      .kpi-grid-5, .kpi-grid-4 { grid-template-columns: repeat(2, 1fr); }
+      .grid-2, .grid-2-wide, .grid-3, .pred-split, .filter-bar { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== COLLAPSIBLE SIDEBAR ==================== -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand-wrap">
+        <div class="logo-mark">NG</div>
+        <div class="hide-collapsed">
+          <div class="brand-name">NEUROGEAR AI</div>
+          <div class="brand-tag">HYBRID CI PLATFORM</div>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <div class="nav-section-lbl hide-collapsed">Intelligence</div>
+        <button class="nav-item active" data-page="overview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span class="hide-collapsed">Overview</span>
+        </button>
+        <button class="nav-item" data-page="analytics">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+          <span class="hide-collapsed">Machine Analytics</span>
+        </button>
+        <button class="nav-item" data-page="prediction">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="m12 12 4-3"/><path d="M12 7v1"/></svg>
+          <span class="hide-collapsed">Failure Prediction</span>
+        </button>
+        <button class="nav-item" data-page="fuzzy">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M2 18c4 0 5-12 10-12s6 12 10 12"/><path d="M2 18h20"/></svg>
+          <span class="hide-collapsed">Fuzzy Intelligence</span>
+        </button>
+
+        <div class="nav-section-lbl hide-collapsed">Evaluation &amp; Ops</div>
+        <button class="nav-item" data-page="performance">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+          <span class="hide-collapsed">Model Performance</span>
+        </button>
+        <button class="nav-item" data-page="ga">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M2 15c6.667-6 13.333 0 20-6"/><path d="M9 22c1.798-1.998 2.518-3.995 2.807-5.993"/><path d="M15 2c-1.798 1.998-2.518 3.995-2.807 5.993"/><path d="M2 9c6.667 6 13.333 0 20 6"/></svg>
+          <span class="hide-collapsed">GA Optimisation</span>
+        </button>
+        <button class="nav-item" data-page="dataset">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>
+          <span class="hide-collapsed">Dataset Management</span>
+        </button>
+        <button class="nav-item" data-page="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          <span class="hide-collapsed">Settings</span>
+        </button>
+      </nav>
+
+      <div class="profile-box">
+        <div class="avatar">NG</div>
+        <div class="hide-collapsed" style="min-width:0;">
+          <div style="font-size:12.5px; font-weight:700; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Group NeuroGear</div>
+          <div style="font-size:10.5px; color:var(--text-muted);">UTeM FAIX &bull; BAXI 2123</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN AREA ==================== -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" id="toggleSidebarBtn" title="Toggle sidebar">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div>
+            <div class="page-heading" id="topbarTitle">Overview</div>
+            <div class="page-crumb" id="topbarSub">Industrial CNC Predictive Maintenance &bull; Real-Time Hybrid CI Metrics</div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="status-chip"><span class="status-dot"></span><span>Python MLP + Fuzzy + GA Live</span></div>
+          <button class="icon-btn" id="notifBtn" title="Critical Machine Alerts">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="notif-dot"></span>
+          </button>
+        </div>
+        <div class="notif-pop" id="notifPop">
+          <div style="font-size:12.5px; font-weight:700; margin-bottom:8px; display:flex; justify-content:space-between;">
+            <span>Critical Maintenance Alerts</span>
+            <span class="pill pill-rose">Live</span>
+          </div>
+          <div id="notifList" style="font-size:12px; color:var(--text-dim);"></div>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- ================= 1. OVERVIEW ================= -->
+        <section id="page-overview" class="page active">
+          <div class="kpi-grid-5">
+            <div class="kpi">
+              <div class="kpi-lbl">Total CNC Machine Runs</div>
+              <div class="kpi-val" id="ov-total">—</div>
+              <div class="kpi-foot"><span class="pill pill-blue">UCI AI4I 2020</span><span>0 missing</span></div>
+            </div>
+            <div class="kpi kpi-rose">
+              <div class="kpi-lbl">Recorded Breakdowns</div>
+              <div class="kpi-val" id="ov-fails">—</div>
+              <div class="kpi-foot"><span class="pill pill-rose" id="ov-failrate">—</span><span>Imbalanced</span></div>
+            </div>
+            <div class="kpi kpi-violet">
+              <div class="kpi-lbl">MLP Predictive ROC-AUC</div>
+              <div class="kpi-val" id="ov-auc">—</div>
+              <div class="kpi-foot"><span class="pill pill-violet" id="ov-auc-std">—</span><span>5-Fold CV</span></div>
+            </div>
+            <div class="kpi kpi-emerald">
+              <div class="kpi-lbl">Full Hybrid Cost (2k Runs)</div>
+              <div class="kpi-val" id="ov-cost">—</div>
+              <div class="kpi-foot"><span class="pill pill-green" id="ov-saved">—</span><span>vs Reactive</span></div>
+            </div>
+            <div class="kpi kpi-emerald">
+              <div class="kpi-lbl">High-Priority Flagged</div>
+              <div class="kpi-val" id="ov-highpri">—</div>
+              <div class="kpi-foot"><span class="pill pill-amber" id="ov-insp">—</span><span>Scheduled Inspect</span></div>
+            </div>
+          </div>
+
+          <div class="grid-2-wide">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Tool Wear Failure Risk Curve</div>
+                  <div class="card-sub">Observed CNC failure rate (%) across cutting tool age — sharp spike past 200 min</div>
+                </div>
+                <span class="pill pill-blue">Real UCI Data</span>
+              </div>
+              <div class="chart-h"><canvas id="chWearTrend"></canvas></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Failure Mode Distribution</div>
+                  <div class="card-sub">Root causes recorded across 339 machine breakdowns</div>
+                </div>
+              </div>
+              <div class="chart-h"><canvas id="chFailModes"></canvas></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">MLP Predicted Risk Distribution</div>
+                  <div class="card-sub">Out-of-fold failure probability buckets across all 10,000 runs</div>
+                </div>
+              </div>
+              <div class="chart-sm"><canvas id="chProbDist"></canvas></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Machine Tier Segmentation (L / M / H)</div>
+                  <div class="card-sub">Failure rate (%) by product quality tier</div>
+                </div>
+              </div>
+              <div class="chart-sm"><canvas id="chTypeSeg"></canvas></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title" id="ovTableTitle">Priority Machines Requiring Attention</div>
+                <div class="card-sub">Switch between Immediate Maintenance &amp; Scheduled Inspection — click any row to test live</div>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-sm btn-primary" id="ovTabImm" onclick="renderOverviewTable('imm')">Immediate Maint.</button>
+                <button class="btn btn-sm" id="ovTabInsp" onclick="renderOverviewTable('insp')">Scheduled Inspection</button>
+              </div>
+            </div>
+            <div class="tbl-wrap">
+              <table>
+                <thead>
+                  <tr><th>Product ID</th><th>Tier</th><th>Torque</th><th>Tool Wear</th><th>Temp Diff</th><th>MLP Risk</th><th>Urgency</th><th>Action</th><th></th></tr>
+                </thead>
+                <tbody id="ovTopBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 2. MACHINE ANALYTICS ================= -->
+        <section id="page-analytics" class="page">
+          <div class="card" style="margin-bottom:16px;">
+            <div class="filter-bar">
+              <div>
+                <div class="ctrl-top"><span>Search Product ID</span></div>
+                <input type="text" id="an-search" placeholder="e.g. M14860, L47181..." />
+              </div>
+              <div>
+                <div class="ctrl-top"><span>Machine Tier</span></div>
+                <select id="an-type"><option value="ALL">All Tiers</option><option value="L">Low (L)</option><option value="M">Medium (M)</option><option value="H">High (H)</option></select>
+              </div>
+              <div>
+                <div class="ctrl-top"><span>CI Action</span></div>
+                <select id="an-action"><option value="ALL">All Actions</option><option value="0">0 — No Action</option><option value="1">1 — Scheduled Inspect</option><option value="2">2 — Immediate Maint.</option></select>
+              </div>
+              <div>
+                <div class="ctrl-top"><span>Actual Status</span></div>
+                <select id="an-status"><option value="ALL">All Statuses</option><option value="0">Normal (0)</option><option value="1">Failed (1)</option></select>
+              </div>
+              <div>
+                <div class="ctrl-top"><span>Sort By</span></div>
+                <select id="an-sort"><option value="urgency">Urgency Score</option><option value="p_fail">MLP Failure Risk</option><option value="torque">Torque [Nm]</option><option value="tool_wear">Tool Wear [min]</option></select>
+              </div>
+              <button class="btn" id="anResetBtn">Reset</button>
+            </div>
+            <div class="grid-2" style="margin-bottom:0;">
+              <div>
+                <div class="ctrl-top"><span>Minimum Torque</span><span class="ctrl-val" id="an-tq-val">0 Nm</span></div>
+                <input type="range" id="an-tq" min="0" max="70" step="2" value="0" />
+              </div>
+              <div>
+                <div class="ctrl-top"><span>Minimum Tool Wear</span><span class="ctrl-val" id="an-wr-val">0 min</span></div>
+                <input type="range" id="an-wr" min="0" max="240" step="10" value="0" />
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-grid-4">
+            <div class="kpi"><div class="kpi-lbl">Matching Records</div><div class="kpi-val" id="an-cnt">—</div></div>
+            <div class="kpi kpi-rose"><div class="kpi-lbl">Actual Failures in Slice</div><div class="kpi-val" id="an-fails">—</div></div>
+            <div class="kpi kpi-violet"><div class="kpi-lbl">Avg Torque / Tool Wear</div><div class="kpi-val" style="font-size:19px;" id="an-avgs">—</div></div>
+            <div class="kpi kpi-emerald"><div class="kpi-lbl">Hybrid vs Reactive Cost</div><div class="kpi-val" style="font-size:17px;" id="an-cost">—</div></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div><div class="card-title">Filtered CNC Telemetry Records (Top 60)</div><div class="card-sub">Live query from Python pandas DataFrame</div></div>
+            </div>
+            <div class="tbl-wrap" style="max-height:460px; overflow-y:auto;">
+              <table>
+                <thead><tr><th>ID</th><th>Tier</th><th>Temp Diff</th><th>RPM</th><th>Torque</th><th>Wear</th><th>MLP Risk</th><th>Urgency</th><th>Recommended</th><th>Actual</th><th></th></tr></thead>
+                <tbody id="anBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 3. FAILURE PREDICTION ================= -->
+        <section id="page-prediction" class="page">
+          <div class="grid-2-wide" style="grid-template-columns: 400px 1fr;">
+            <div class="card">
+              <div class="card-head">
+                <div><div class="card-title">CNC Machine Sensor Input</div><div class="card-sub">Adjust live telemetry or pick a preset</div></div>
+              </div>
+
+              <div class="ctrl">
+                <div class="ctrl-top"><span>Product Quality Tier (Type)</span></div>
+                <div class="seg-row" id="simTypeRow">
+                  <button class="seg-btn" data-v="L">Low (L)</button>
+                  <button class="seg-btn active" data-v="M">Medium (M)</button>
+                  <button class="seg-btn" data-v="H">High (H)</button>
+                </div>
+              </div>
+              <div class="ctrl">
+                <div class="ctrl-top"><span>Air Temperature [K]</span><span class="ctrl-val" id="s-air-v">300.0 K</span></div>
+                <input type="range" id="s-air" min="295" max="305" step="0.1" value="300.0" />
+              </div>
+              <div class="ctrl">
+                <div class="ctrl-top"><span>Process Temperature [K]</span><span class="ctrl-val" id="s-proc-v">310.0 K</span></div>
+                <input type="range" id="s-proc" min="305" max="315" step="0.1" value="310.0" />
+              </div>
+              <div class="ctrl">
+                <div class="ctrl-top"><span>Rotational Speed [rpm]</span><span class="ctrl-val" id="s-rpm-v">1500 rpm</span></div>
+                <input type="range" id="s-rpm" min="1150" max="2850" step="10" value="1500" />
+              </div>
+              <div class="ctrl">
+                <div class="ctrl-top"><span>Torque [Nm]</span><span class="ctrl-val" id="s-tq-v">42.0 Nm</span></div>
+                <input type="range" id="s-tq" min="5" max="76" step="0.5" value="42.0" />
+              </div>
+              <div class="ctrl">
+                <div class="ctrl-top"><span>Tool Wear [min]</span><span class="ctrl-val" id="s-wr-v">95 min</span></div>
+                <input type="range" id="s-wr" min="0" max="250" step="1" value="95" />
+              </div>
+
+              <button class="btn btn-primary" style="width:100%; margin-top:4px;" id="predictNowBtn">Predict Failure Risk</button>
+
+              <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
+                <div style="font-size:11px; font-weight:700; color:var(--text-muted); margin-bottom:8px; text-transform:uppercase;">Demo Scenarios</div>
+                <div class="seg-row">
+                  <button class="btn btn-sm" onclick="setSim('M',298.5,309.0,1550,38.0,45)">Healthy</button>
+                  <button class="btn btn-sm" onclick="setSim('L',300.5,310.2,1420,49.5,195)">Elevated</button>
+                  <button class="btn btn-sm" onclick="setSim('L',302.5,310.8,1320,62.0,225)">Critical</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="stack">
+              <!-- Clear Distinction: Model Prediction vs Maintenance Recommendation -->
+              <div class="pred-split">
+                <div class="pred-box" style="text-align:center;">
+                  <div style="font-size:11px; font-weight:700; color:var(--cyan); letter-spacing:0.6px; text-transform:uppercase; margin-bottom:8px;">Stage 1: MLP Model Prediction</div>
+                  <svg viewBox="0 0 220 125" width="210" height="120">
+                    <path d="M 20 110 A 90 90 0 0 1 200 110" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="16" stroke-linecap="round"/>
+                    <path id="gaugeArc" d="M 20 110 A 90 90 0 0 1 200 110" fill="none" stroke="url(#gGrad)" stroke-width="16" stroke-linecap="round" stroke-dasharray="283" stroke-dashoffset="283" style="transition: stroke-dashoffset 0.35s ease;"/>
+                    <defs>
+                      <linearGradient id="gGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#10b981"/>
+                        <stop offset="50%" stop-color="#f59e0b"/>
+                        <stop offset="100%" stop-color="#f43f5e"/>
+                      </linearGradient>
+                    </defs>
+                    <text id="gaugePct" x="110" y="92" text-anchor="middle" fill="#fff" font-size="28" font-weight="800">0.0%</text>
+                    <text x="110" y="112" text-anchor="middle" fill="#94a3b8" font-size="11">Failure Probability (p_fail)</text>
+                  </svg>
+                  <div style="margin-top:6px;" id="mlpClassPill"></div>
+                </div>
+
+                <div class="pred-box rec-box act-0" id="recCard">
+                  <div style="font-size:11px; font-weight:700; color:var(--violet); letter-spacing:0.6px; text-transform:uppercase; margin-bottom:8px;">Stage 2 &amp; 3: Fuzzy + GA Recommendation</div>
+                  <div style="font-size:23px; font-weight:800; color:#fff; margin-bottom:4px;" id="recAction">No Action</div>
+                  <div style="font-size:12px; color:var(--text-dim); margin-bottom:14px;" id="recDesc">Machine is operating within healthy parameters.</div>
+                  <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700;">
+                    <span>Fuzzy Urgency Score</span>
+                    <span id="recUrgVal" style="color:var(--cyan);">15.6 / 100</span>
+                  </div>
+                  <div class="urg-bar"><div class="urg-pin" id="recUrgPin" style="left:15.6%;"></div></div>
+                  <div style="display:flex; justify-content:space-between; font-size:10.5px; color:var(--text-muted); margin-bottom:12px;">
+                    <span>0 (Low)</span><span>35 (Inspect)</span><span>65 (Immediate)</span><span>100</span>
+                  </div>
+                  <button class="btn btn-sm" onclick="goPage('fuzzy')">Inspect Fuzzy Inference Breakdown &rarr;</button>
+                </div>
+              </div>
+
+              <div class="grid-3" style="margin-bottom:0;">
+                <div class="kpi"><div class="kpi-lbl">Temperature Diff (Process - Air)</div><div class="kpi-val" style="font-size:20px;" id="feat-tdiff">10.0 K</div><div class="kpi-foot"><span>Risk rises if &lt; 8.6 K</span></div></div>
+                <div class="kpi kpi-violet"><div class="kpi-lbl">Estimated Motor Power</div><div class="kpi-val" style="font-size:20px;" id="feat-pwr">6,597 W</div><div class="kpi-foot"><span>Safe: 3,500–9,000 W</span></div></div>
+                <div class="kpi kpi-rose"><div class="kpi-lbl">Overstrain Index (Wear &times; Torque)</div><div class="kpi-val" style="font-size:20px;" id="feat-os">3,990</div><div class="kpi-foot"><span>High stress &gt; 11,000</span></div></div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <div><div class="card-title">Live Fuzzy Rule Activation Summary</div><div class="card-sub">Showing which of the 5 IF–THEN engineering rules drove this decision</div></div>
+                </div>
+                <div id="predRulesBox"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 4. FUZZY INTELLIGENCE ================= -->
+        <section id="page-fuzzy" class="page">
+          <div class="card" style="margin-bottom:16px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+            <div>
+              <div class="card-title">Mamdani Fuzzy Inference Studio (Pure NumPy)</div>
+              <div class="card-sub">Synced with your live machine in Failure Prediction — compare GA-Optimised vs. Hand-Crafted membership sets</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:600; cursor:pointer; background:rgba(15,23,42,0.8); padding:7px 12px; border-radius:8px; border:1px solid var(--border-strong);">
+                <input type="checkbox" id="fzUseGa" checked />
+                <span id="fzModeLbl" style="color:#34d399;">GA-Optimised Sets (Active)</span>
+              </label>
+              <button class="btn btn-sm" onclick="goPage('prediction')">Edit Machine Inputs</button>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="card">
+              <div class="card-head"><div><div class="card-title">Input 1: Failure Risk (p_fail)</div><div class="card-sub" id="fz-p-sub">—</div></div></div>
+              <div class="canvas-box"><canvas id="fzCanP" width="360" height="175"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><div><div class="card-title">Input 2: Tool Wear [min]</div><div class="card-sub" id="fz-w-sub">—</div></div></div>
+              <div class="canvas-box"><canvas id="fzCanW" width="360" height="175"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><div><div class="card-title">Input 3: Torque [Nm]</div><div class="card-sub" id="fz-t-sub">—</div></div></div>
+              <div class="canvas-box"><canvas id="fzCanT" width="360" height="175"></canvas></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <div><div class="card-title">Output Defuzzification: Clipped Mamdani Centroid</div><div class="card-sub">Shaded area shows aggregated rule output; white line marks crisp Urgency Score</div></div>
+                <span class="pill pill-violet" id="fzUrgPill">Urgency: —</span>
+              </div>
+              <div class="canvas-box"><canvas id="fzCanOut" width="520" height="190"></canvas></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div><div class="card-title">5 Engineering IF–THEN Fuzzy Rules</div><div class="card-sub">Live firing strengths (min = AND, max = OR)</div></div>
+              </div>
+              <div id="fzRulesBox"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 5. MODEL PERFORMANCE ================= -->
+        <section id="page-performance" class="page">
+          <div class="kpi-grid-5">
+            <div class="kpi"><div class="kpi-lbl">5-Fold Accuracy</div><div class="kpi-val" id="mp-acc">—</div><div class="kpi-foot" id="mp-acc-s">—</div></div>
+            <div class="kpi kpi-violet"><div class="kpi-lbl">5-Fold ROC-AUC</div><div class="kpi-val" id="mp-auc">—</div><div class="kpi-foot" id="mp-auc-s">—</div></div>
+            <div class="kpi"><div class="kpi-lbl">Precision</div><div class="kpi-val" id="mp-prec">—</div><div class="kpi-foot" id="mp-prec-s">—</div></div>
+            <div class="kpi"><div class="kpi-lbl">Recall</div><div class="kpi-val" id="mp-rec">—</div><div class="kpi-foot" id="mp-rec-s">—</div></div>
+            <div class="kpi kpi-emerald"><div class="kpi-lbl">F1-Score</div><div class="kpi-val" id="mp-f1">—</div><div class="kpi-foot" id="mp-f1-s">—</div></div>
+          </div>
+
+          <div class="card" style="margin-bottom:16px;">
+            <div class="card-head">
+              <div><div class="card-title">5-Fold Stratified Cross-Validation Ablation Study</div><div class="card-sub">Direct proof of each CI technique's contribution (mean &plusmn; standard deviation)</div></div>
+              <span class="pill pill-green">Full Hybrid Lowest Cost &amp; Variance</span>
+            </div>
+            <div class="tbl-wrap">
+              <table>
+                <thead><tr><th>Model Version</th><th>Total Maintenance Cost (RM / 2,000 runs)</th><th>Cost Saved vs Reactive</th><th>Missed Failures</th></tr></thead>
+                <tbody id="mpAblBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head"><div><div class="card-title">Ablation RM Cost Comparison</div><div class="card-sub">Lower total maintenance cost is better</div></div></div>
+              <div class="chart-h"><canvas id="chAblBar"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><div><div class="card-title">ROC Curve (Fold 5 MLP Classifier)</div><div class="card-sub">True Positive Rate vs. False Positive Rate</div></div></div>
+              <div class="chart-h"><canvas id="chRoc"></canvas></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head"><div><div class="card-title">MLP Training Log-Loss Learning Curve</div><div class="card-sub">Smooth convergence across training epochs (Fold 5)</div></div></div>
+              <div class="chart-sm"><canvas id="chMlpLoss"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><div><div class="card-title">Fold 5 Action Matrices: Baseline vs. Full Hybrid</div><div class="card-sub">Notice missed breakdowns drop by more than half</div></div></div>
+              <div class="grid-2" style="margin-bottom:0; gap:12px;">
+                <div><div style="font-size:11.5px; font-weight:700; margin-bottom:6px; color:var(--text-dim);">Baseline MLP (p &ge; 0.5)</div><table id="mpMatBase"></table></div>
+                <div><div style="font-size:11.5px; font-weight:700; margin-bottom:6px; color:#34d399;">Full Hybrid (MLP + Fuzzy + GA)</div><table id="mpMatHyb"></table></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 6. GA OPTIMISATION ================= -->
+        <section id="page-ga" class="page">
+          <div class="grid-2-wide" style="grid-template-columns: 360px 1fr;">
+            <div class="card">
+              <div class="card-head">
+                <div><div class="card-title">Live Genetic Algorithm Runner</div><div class="card-sub">Real Python 7-gene GA on Fold 5 training OOF data</div></div>
+                <span class="pill pill-green">Real Backend</span>
+              </div>
+
+              <div class="ctrl">
+                <div class="ctrl-top"><span>Population Size</span><span class="ctrl-val" id="ga-pop-v">40</span></div>
+                <input type="range" id="ga-pop" min="20" max="60" step="5" value="40" />
+              </div>
+              <div class="ctrl">
+                <div class="ctrl-top"><span>Generations</span><span class="ctrl-val" id="ga-gen-v">45</span></div>
+                <input type="range" id="ga-gen" min="15" max="60" step="5" value="45" />
+              </div>
+              <div class="ctrl">
+                <div class="ctrl-top"><span>Crossover Rate</span><span class="ctrl-val" id="ga-cx-v">0.80</span></div>
+                <input type="range" id="ga-cx" min="0.4" max="1.0" step="0.05" value="0.80" />
+              </div>
+              <div class="ctrl">
+                <div class="ctrl-top"><span>Mutation Rate</span><span class="ctrl-val" id="ga-mut-v">0.25</span></div>
+                <input type="range" id="ga-mut" min="0.05" max="0.50" step="0.05" value="0.25" />
+              </div>
+
+              <button class="btn btn-primary" style="width:100%;" id="runGaBtn">Start Live GA Optimisation</button>
+              <div id="gaRunStatus" style="font-size:12px; color:var(--text-dim); margin-top:10px; text-align:center;">Ready — click to evolve a fresh 7-gene chromosome in Python.</div>
+            </div>
+
+            <div class="stack">
+              <div class="kpi-grid-4" style="margin-bottom:0;">
+                <div class="kpi kpi-emerald"><div class="kpi-lbl">Best Fitness (Train OOF)</div><div class="kpi-val" style="font-size:20px;" id="ga-best-tr">—</div></div>
+                <div class="kpi kpi-emerald"><div class="kpi-lbl">Fold 5 Unseen Test Cost</div><div class="kpi-val" style="font-size:20px;" id="ga-best-te">—</div></div>
+                <div class="kpi kpi-violet"><div class="kpi-lbl">Missed Breakdowns (F5)</div><div class="kpi-val" style="font-size:20px;" id="ga-missed">—</div></div>
+                <div class="kpi"><div class="kpi-lbl">Runtime</div><div class="kpi-val" style="font-size:20px;" id="ga-time">Cached</div></div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <div><div class="card-title">GA Fitness Convergence Curve</div><div class="card-sub">Lowest RM maintenance cost found per generation</div></div>
+                </div>
+                <div class="chart-h"><canvas id="chGaConv"></canvas></div>
+              </div>
+
+              <div class="card">
+                <div class="card-head"><div><div class="card-title">7-Gene Chromosome: Hand-Crafted vs. GA-Optimised</div><div class="card-sub">Evolved input fuzzy boundaries for p_fail, Tool wear &amp; Torque</div></div></div>
+                <div class="tbl-wrap"><table id="gaParamTbl"></table></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 7. DATASET MANAGEMENT ================= -->
+        <section id="page-dataset" class="page">
+          <div class="kpi-grid-4">
+            <div class="kpi"><div class="kpi-lbl">Dataset Records</div><div class="kpi-val" id="ds-rows">—</div><div class="kpi-foot">UCI AI4I 2020</div></div>
+            <div class="kpi kpi-violet"><div class="kpi-lbl">Features (Raw &rarr; Clean)</div><div class="kpi-val" id="ds-cols">—</div><div class="kpi-foot">IDs &amp; leakage dropped</div></div>
+            <div class="kpi kpi-emerald"><div class="kpi-lbl">Missing Values</div><div class="kpi-val" id="ds-miss">—</div><div class="kpi-foot">100% complete CSV</div></div>
+            <div class="kpi kpi-rose"><div class="kpi-lbl">Class Imbalance</div><div class="kpi-val" id="ds-imb">3.39%</div><div class="kpi-foot">339 Failed / 9,661 Normal</div></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <div><div class="card-title">Batch CSV Upload &amp; Live Scoring</div><div class="card-sub">Upload a CNC sensor CSV to score rows with your real MLP + Fuzzy + GA backend</div></div>
+                <button class="btn btn-sm" id="dlSampleBtn">Download Sample CSV</button>
+              </div>
+              <div class="dropzone" id="csvDrop">
+                <input type="file" id="csvInput" accept=".csv" style="display:none;" />
+                <div style="font-size:13.5px; font-weight:700; color:#fff; margin-bottom:4px;">Click to Upload CNC Telemetry CSV</div>
+                <div style="font-size:11.5px; color:var(--text-dim);">Required columns: Type, Air temperature [K], Process temperature [K], Rotational speed [rpm], Torque [Nm], Tool wear [min]</div>
+              </div>
+              <div id="batchResultBox" style="margin-top:12px;"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><div><div class="card-title">Torque Distribution: Normal vs. Failed</div><div class="card-sub">Shows clear rightward stress shift on failing machines</div></div></div>
+              <div class="chart-sm"><canvas id="chTorqueDist"></canvas></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head"><div><div class="card-title">Schema, Missing Values &amp; Leakage Handling</div><div class="card-sub">Exact preprocessing role of all 14 raw columns</div></div></div>
+              <div class="tbl-wrap" style="max-height:310px; overflow-y:auto;"><table id="dsSchemaTbl"></table></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><div><div class="card-title">Mean Sensor Summary (Normal vs. Failed)</div><div class="card-sub">EDA evidence justifying Torque &amp; Tool wear fuzzy inputs</div></div></div>
+              <div class="tbl-wrap"><table id="dsSummaryTbl"></table></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div><div class="card-title">Raw Dataset Preview (First 12 Rows)</div><div class="card-sub">Direct from UCI AI4I 2020 Predictive Maintenance CSV</div></div></div>
+            <div class="tbl-wrap"><table id="dsPreviewTbl"></table></div>
+          </div>
+        </section>
+
+        <!-- ================= 8. SETTINGS ================= -->
+        <section id="page-settings" class="page">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head"><div><div class="card-title">Business Maintenance Cost Matrix (RM)</div><div class="card-sub">Objective function minimised by the Genetic Algorithm</div></div></div>
+              <table>
+                <thead><tr><th>Maintenance Action</th><th>Normal (y = 0)</th><th>Failed (y = 1)</th><th>Operational Impact</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="pill pill-green">0: No Action</span></td><td>RM 0</td><td style="color:#fb7185; font-weight:700;">RM 5,000</td><td>Unplanned emergency breakdown + downtime</td></tr>
+                  <tr><td><span class="pill pill-amber">1: Scheduled Inspection</span></td><td>RM 150</td><td>RM 1,200</td><td>Early detection prevents RM 5,000 disaster</td></tr>
+                  <tr><td><span class="pill pill-rose">2: Immediate Maintenance</span></td><td>RM 500</td><td>RM 500</td><td>Proactive full overhaul prevents failure</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><div><div class="card-title">Project Team &amp; Architecture Specs</div><div class="card-sub">UTeM FAIX &bull; BAXI 2123 Computational Intelligence</div></div></div>
+              <table>
+                <tbody>
+                  <tr><td style="color:var(--text-dim);">Group Name</td><td><strong>NeuroGear</strong></td></tr>
+                  <tr><td style="color:var(--text-dim);">Lecturer</td><td>Ts. Dr. Khaled Cesar Al-Saih</td></tr>
+                  <tr><td style="color:var(--text-dim);">Team Members</td><td>Rubiggah (B152520072), Samitha (B152520073), Mahesh (B152520026), Yuvanraaj (B152520081)</td></tr>
+                  <tr><td style="color:var(--text-dim);">Neural Network</td><td>MLPClassifier (7 &rarr; 32 ReLU &rarr; 16 ReLU &rarr; 1 Sigmoid, Adam, alpha=0.01, max_iter=500)</td></tr>
+                  <tr><td style="color:var(--text-dim);">Fuzzy Logic</td><td>Mamdani FIS (Pure NumPy, 5 IF–THEN rules, Centroid defuzzification, cutoffs 35 / 65)</td></tr>
+                  <tr><td style="color:var(--text-dim);">Evolutionary Algo</td><td>7-Gene Real-Valued GA (Pure NumPy, Elitism=2, Tournament k=3, Blend CX, Gaussian Mut)</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // Global Chart.js Dark SaaS Theme Defaults
+    Chart.defaults.color = "#94a3b8";
+    Chart.defaults.borderColor = "rgba(148, 163, 184, 0.12)";
+    Chart.defaults.font.family = "'Inter', 'Segoe UI', sans-serif";
+
+    let DASH = null;
+    let LAST_PRED = null;
+    let simType = "M";
+    let gaChartInstance = null;
+
+    const PAGE_META = {
+      overview: ["Overview", "Industrial CNC Predictive Maintenance • Real-Time Hybrid CI Metrics"],
+      analytics: ["Machine Analytics", "Search, Filter & Sort 10,000 Real UCI CNC Telemetry Records"],
+      prediction: ["Failure Prediction", "Real-Time MLP Failure Risk & Hybrid Maintenance Recommendation"],
+      fuzzy: ["Fuzzy Intelligence", "Interactive Mamdani Membership Functions, Rule Activation & Centroid Defuzzification"],
+      performance: ["Model Performance", "5-Fold Stratified Cross-Validation Metrics, ROC Curve & Ablation Study"],
+      ga: ["GA Optimisation", "Live 7-Gene Genetic Algorithm Membership Optimisation Engine"],
+      dataset: ["Dataset Management", "UCI AI4I 2020 Integrity Inspector & Batch CSV Scoring"],
+      settings: ["Settings & Architecture", "Business Cost Matrix, Hybrid CI Specs & Group NeuroGear Roster"]
+    };
+
+    const ACT_PILL = {
+      0: '<span class="pill pill-green">No Action</span>',
+      1: '<span class="pill pill-amber">Inspect</span>',
+      2: '<span class="pill pill-rose">Immediate</span>'
+    };
+
+    function goPage(key) {
+      document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.page === key));
+      document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === "page-" + key));
+      document.getElementById("topbarTitle").textContent = PAGE_META[key][0];
+      document.getElementById("topbarSub").textContent = PAGE_META[key][1];
+      if (key === "analytics") fetchAnalytics();
+      if (key === "prediction" || key === "fuzzy") runPrediction();
+    }
+
+    document.querySelectorAll(".nav-item").forEach(btn => btn.addEventListener("click", () => goPage(btn.dataset.page)));
+    document.getElementById("toggleSidebarBtn").addEventListener("click", () => {
+      document.getElementById("sidebar").classList.toggle("collapsed");
+    });
+    document.getElementById("notifBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      document.getElementById("notifPop").classList.toggle("open");
+    });
+    document.addEventListener("click", () => document.getElementById("notifPop").classList.remove("open"));
+
+    function fmtRM(v) { return "RM " + Number(v).toLocaleString("en-MY", { maximumFractionDigits: 0 }); }
+
+    // ================= INITIAL LOAD FROM PYTHON BACKEND =================
+    async function init() {
+      const res = await fetch("/api/dashboard");
+      DASH = await res.json();
+      const k = DASH.kpis;
+
+      // Overview KPIs
+      document.getElementById("ov-total").textContent = k.total_machines.toLocaleString();
+      document.getElementById("ov-fails").textContent = k.total_failures.toLocaleString();
+      document.getElementById("ov-failrate").textContent = k.failure_rate_pct + "% rate";
+      document.getElementById("ov-auc").textContent = k.roc_auc + "%";
+      document.getElementById("ov-auc-std").textContent = "± " + k.roc_auc_std + "%";
+      document.getElementById("ov-cost").textContent = "RM " + (k.hybrid_cost / 1000).toFixed(1) + "K";
+      document.getElementById("ov-saved").textContent = "▼ " + k.cost_saved_pct + "%";
+      document.getElementById("ov-highpri").textContent = k.action_counts.immediate.toLocaleString();
+      document.getElementById("ov-insp").textContent = k.action_counts.inspect.toLocaleString();
+
+      // Notifications (2 Immediate + 2 Scheduled Inspection alerts!)
+      const notifRows = [...DASH.top_risk.slice(0, 2), ...(DASH.top_inspect || []).slice(0, 2)];
+      document.getElementById("notifList").innerHTML = notifRows.map(r => {
+        const isImm = r.action === 2;
+        const col = isImm ? "#fb7185" : "#fbbf24";
+        const lbl = isImm ? "Immediate Maint." : "Scheduled Inspection";
+        return `
+        <div style="padding:7px 0; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+          <div><strong style="color:#fff;">${r.id}</strong> (${r.type}) &bull; ${r.torque} Nm, ${r.tool_wear}m<br><span style="color:${col};">Risk ${r.p_fail}% &rarr; ${lbl}</span></div>
+          <button class="btn btn-sm" onclick="inspectMachine('${r.type}',${r.air_temp},${r.process_temp},${r.rpm},${r.torque},${r.tool_wear})">View</button>
+        </div>`;
+      }).join("");
+
+      // Overview Priority Table (supports Immediate Maint. & Scheduled Inspection tabs)
+      renderOverviewTable("imm");
+
+      // Model Performance KPIs & Tables
+      document.getElementById("mp-acc").textContent = k.accuracy + "%";
+      document.getElementById("mp-acc-s").textContent = "± " + k.accuracy_std + "% (5 folds)";
+      document.getElementById("mp-auc").textContent = k.roc_auc + "%";
+      document.getElementById("mp-auc-s").textContent = "± " + k.roc_auc_std + "% (5 folds)";
+      document.getElementById("mp-prec").textContent = k.precision + "%";
+      document.getElementById("mp-prec-s").textContent = "± " + k.precision_std + "%";
+      document.getElementById("mp-rec").textContent = k.recall + "%";
+      document.getElementById("mp-rec-s").textContent = "± " + k.recall_std + "%";
+      document.getElementById("mp-f1").textContent = k.f1_score + "%";
+      document.getElementById("mp-f1-s").textContent = "± " + k.f1_std + "%";
+
+      document.getElementById("mpAblBody").innerHTML = DASH.ablation.map((a, i) => `
+        <tr class="${i === 4 ? 'win-row' : ''}">
+          <td>${a.model}</td>
+          <td>RM ${a.mean_cost.toLocaleString("en-MY",{minimumFractionDigits:2})} &plusmn; ${a.std_cost.toLocaleString("en-MY",{minimumFractionDigits:2})}</td>
+          <td>${a.saved_pct.toFixed(2)}%</td>
+          <td>${a.missed_mean} &plusmn; ${a.missed_std}</td>
+        </tr>
+      `).join("");
+
+      renderActionMatrix("mpMatBase", DASH.matrices.baseline);
+      renderActionMatrix("mpMatHyb", DASH.matrices.hybrid);
+
+      // GA Initial Stats & Params
+      const gaMeanEnd = DASH.ga_convergence.mean_cost_k[DASH.ga_convergence.mean_cost_k.length - 1];
+      document.getElementById("ga-best-tr").textContent = "RM " + gaMeanEnd.toFixed(1) + "K";
+      document.getElementById("ga-best-te").textContent = fmtRM(k.hybrid_cost);
+      document.getElementById("ga-missed").textContent = DASH.ablation[4].missed_mean + " avg";
+      renderGaParams(DASH.params.ga);
+
+      // Dataset Page
+      const ds = DASH.dataset;
+      document.getElementById("ds-rows").textContent = ds.rows.toLocaleString();
+      document.getElementById("ds-cols").textContent = `${ds.raw_cols} → ${ds.clean_features}`;
+      document.getElementById("ds-miss").textContent = ds.missing_total;
+      document.getElementById("ds-imb").textContent = k.failure_rate_pct + "%";
+
+      document.getElementById("dsSchemaTbl").innerHTML = `
+        <thead><tr><th>Column</th><th>Type</th><th>Missing</th><th>Preprocessing Role</th></tr></thead>
+        <tbody>${ds.columns.map(c => `
+          <tr>
+            <td><strong>${c.name}</strong></td><td>${c.dtype}</td><td>${c.missing}</td>
+            <td><span class="pill ${c.role.includes('Target') ? 'pill-rose' : c.role.includes('Dropped') ? 'pill-amber' : 'pill-blue'}">${c.role}</span></td>
+          </tr>
+        `).join("")}</tbody>
+      `;
+      document.getElementById("dsSummaryTbl").innerHTML = `
+        <thead><tr><th>Sensor Feature</th><th>Normal (0) Mean</th><th>Failed (1) Mean</th></tr></thead>
+        <tbody>${ds.sensor_summary.map(s => `<tr><td><strong>${s.feature}</strong></td><td>${s.normal}</td><td style="color:#fb7185; font-weight:700;">${s.failed}</td></tr>`).join("")}</tbody>
+      `;
+      const pCols = Object.keys(ds.preview[0]);
+      document.getElementById("dsPreviewTbl").innerHTML = `
+        <thead><tr>${pCols.map(c => `<th>${c}</th>`).join("")}</tr></thead>
+        <tbody>${ds.preview.map(row => `<tr>${pCols.map(c => `<td>${row[c]}</td>`).join("")}</tr>`).join("")}</tbody>
+      `;
+
+      buildAllCharts();
+      runPrediction();
+    }
+
+    function renderActionMatrix(id, mat) {
+      document.getElementById(id).innerHTML = `
+        <thead><tr><th>Actual \\ Act</th><th>No Act</th><th>Inspect</th><th>Maint.</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Normal (0)</strong></td><td>${mat[0][0]}</td><td>${mat[0][1]}</td><td>${mat[0][2]}</td></tr>
+          <tr><td><strong>Failed (1)</strong></td><td style="color:#fb7185; font-weight:800;">${mat[1][0]}</td><td style="color:#fbbf24; font-weight:700;">${mat[1][1]}</td><td style="color:#34d399; font-weight:800;">${mat[1][2]}</td></tr>
+        </tbody>
+      `;
+    }
+
+    function renderGaParams(gaVals) {
+      document.getElementById("gaParamTbl").innerHTML = `
+        <thead><tr><th>Parameter Set</th>${DASH.params.names.map(n => `<th>${n}</th>`).join("")}</tr></thead>
+        <tbody>
+          <tr><td>Hand-Crafted Baseline</td>${DASH.params.hand.map(v => `<td>${Number(v).toFixed(2)}</td>`).join("")}</tr>
+          <tr class="win-row"><td>GA-Optimised Best</td>${gaVals.map(v => `<td>${Number(v).toFixed(2)}</td>`).join("")}</tr>
+        </tbody>
+      `;
+    }
+
+    function buildAllCharts() {
+      // 1. Tool Wear Risk Area Curve
+      const c1 = document.getElementById("chWearTrend").getContext("2d");
+      const g1 = c1.createLinearGradient(0, 0, 0, 240);
+      g1.addColorStop(0, "rgba(6, 182, 212, 0.35)");
+      g1.addColorStop(1, "rgba(59, 130, 246, 0.01)");
+      new Chart(c1, {
+        type: "line",
+        data: { labels: DASH.wear_risk.labels, datasets: [{ label: "Failure Rate (%)", data: DASH.wear_risk.rates, borderColor: "#06b6d4", backgroundColor: g1, fill: true, tension: 0.35, pointRadius: 4, pointBackgroundColor: "#38bdf8" }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, title: { display: true, text: "Failure Rate (%)" } }, x: { title: { display: true, text: "Tool Wear [min]" } } } }
+      });
+
+      // 2. Failure Modes Donut
+      new Chart(document.getElementById("chFailModes"), {
+        type: "doughnut",
+        data: { labels: DASH.failure_modes.map(m => m.name), datasets: [{ data: DASH.failure_modes.map(m => m.count), backgroundColor: ["#3b82f6", "#f43f5e", "#8b5cf6", "#06b6d4", "#f59e0b"], borderColor: "#0f172a", borderWidth: 3 }] },
+        options: { responsive: true, maintainAspectRatio: false, cutout: "62%", plugins: { legend: { position: "right", labels: { boxWidth: 11, font: { size: 11 } } } } }
+      });
+
+      // 3. Probability Distribution
+      new Chart(document.getElementById("chProbDist"), {
+        type: "bar",
+        data: { labels: DASH.prob_dist.labels, datasets: [{ label: "Machine Runs", data: DASH.prob_dist.counts, backgroundColor: ["#10b981", "#06b6d4", "#3b82f6", "#f59e0b", "#f43f5e"], borderRadius: 6 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { type: "logarithmic", title: { display: true, text: "Count (Log Scale)" } } } }
+      });
+
+      // 4. Machine Tier Bar
+      new Chart(document.getElementById("chTypeSeg"), {
+        type: "bar",
+        data: { labels: DASH.type_stats.map(s => s.type), datasets: [{ label: "Failure Rate (%)", data: DASH.type_stats.map(s => s.failure_rate), backgroundColor: ["#f43f5e", "#3b82f6", "#10b981"], borderRadius: 6 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, title: { display: true, text: "Failure Rate (%)" } } } }
+      });
+
+      // 5. Ablation Bar
+      new Chart(document.getElementById("chAblBar"), {
+        type: "bar",
+        data: { labels: DASH.ablation.map(a => a.short), datasets: [{ label: "Mean Cost (RM)", data: DASH.ablation.map(a => a.mean_cost), backgroundColor: ["#64748b", "#f43f5e", "#f59e0b", "#3b82f6", "#10b981"], borderRadius: 6 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, title: { display: true, text: "Mean Cost per Fold (RM)" } } } }
+      });
+
+      // 6. Real ROC Curve
+      new Chart(document.getElementById("chRoc"), {
+        type: "line",
+        data: {
+          datasets: [
+            { label: `MLP ROC (AUC = ${(DASH.kpis.roc_auc/100).toFixed(3)})`, data: DASH.roc_curve.fpr.map((x, i) => ({ x, y: DASH.roc_curve.tpr[i] })), borderColor: "#06b6d4", backgroundColor: "rgba(6,182,212,0.14)", fill: true, tension: 0.2, pointRadius: 0, borderWidth: 2.5 },
+            { label: "Random Baseline", data: [{ x: 0, y: 0 }, { x: 1, y: 1 }], borderColor: "rgba(148,163,184,0.45)", borderDash: [5, 5], pointRadius: 0, borderWidth: 1.5 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { x: { type: "linear", min: 0, max: 1, title: { display: true, text: "False Positive Rate" } }, y: { min: 0, max: 1, title: { display: true, text: "True Positive Rate" } } } }
+      });
+
+      // 7. MLP Loss Curve
+      new Chart(document.getElementById("chMlpLoss"), {
+        type: "line",
+        data: { labels: DASH.mlp_loss.map((_, i) => i + 1), datasets: [{ label: "Training Log-Loss", data: DASH.mlp_loss, borderColor: "#8b5cf6", borderWidth: 2.2, pointRadius: 0, tension: 0.2 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { title: { display: true, text: "Epoch" } }, y: { title: { display: true, text: "Log-Loss" } } } }
+      });
+
+      // 8. GA Convergence
+      renderGaChart(DASH.ga_convergence.generations, DASH.ga_convergence.mean_cost_k, DASH.ga_convergence.folds_k, "Mean Across 5 Folds");
+
+      // 9. Torque Distribution
+      new Chart(document.getElementById("chTorqueDist"), {
+        type: "bar",
+        data: {
+          labels: DASH.torque_dist.labels,
+          datasets: [
+            { label: "Normal (0)", data: DASH.torque_dist.normal, backgroundColor: "rgba(59,130,246,0.65)" },
+            { label: "Failed (1)", data: DASH.torque_dist.failed, backgroundColor: "rgba(244,63,94,0.8)" }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { x: { title: { display: true, text: "Torque [Nm]" } }, y: { title: { display: true, text: "Density" } } } }
+      });
+    }
+
+    function renderGaChart(gens, mainSeries, foldSeries, mainLabel) {
+      if (gaChartInstance) gaChartInstance.destroy();
+      const datasets = (foldSeries || []).map((arr, i) => ({
+        label: "Fold " + (i + 1), data: arr, borderColor: "rgba(148,163,184,0.28)", borderDash: [4, 4], borderWidth: 1.3, pointRadius: 0, fill: false
+      }));
+      datasets.push({ label: mainLabel, data: mainSeries, borderColor: "#10b981", backgroundColor: "rgba(16,185,129,0.12)", fill: !foldSeries, borderWidth: 3, pointRadius: 0, tension: 0.2 });
+      gaChartInstance = new Chart(document.getElementById("chGaConv"), {
+        type: "line",
+        data: { labels: gens, datasets },
+        options: { responsive: true, maintainAspectRatio: false, scales: { x: { title: { display: true, text: "Generation" } }, y: { title: { display: true, text: "Best Train Cost (RM Thousands)" } } } }
+      });
+    }
+
+    // ================= PREDICTION & FUZZY LOGIC =================
+    document.querySelectorAll("#simTypeRow .seg-btn").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll("#simTypeRow .seg-btn").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      simType = b.dataset.v;
+      runPrediction();
+    }));
+    ["s-air", "s-proc", "s-rpm", "s-tq", "s-wr", "fzUseGa"].forEach(id => {
+      document.getElementById(id).addEventListener("input", runPrediction);
+    });
+    document.getElementById("predictNowBtn").addEventListener("click", runPrediction);
+
+    function setSim(t, air, proc, rpm, tq, wr) {
+      simType = t;
+      document.querySelectorAll("#simTypeRow .seg-btn").forEach(x => x.classList.toggle("active", x.dataset.v === t));
+      document.getElementById("s-air").value = air;
+      document.getElementById("s-proc").value = proc;
+      document.getElementById("s-rpm").value = rpm;
+      document.getElementById("s-tq").value = tq;
+      document.getElementById("s-wr").value = wr;
+      runPrediction();
+    }
+    function inspectMachine(t, air, proc, rpm, tq, wr) {
+      goPage("prediction");
+      setSim(t, air, proc, rpm, tq, wr);
+    }
+
+    async function runPrediction() {
+      const air = parseFloat(document.getElementById("s-air").value);
+      const proc = parseFloat(document.getElementById("s-proc").value);
+      const rpm = parseFloat(document.getElementById("s-rpm").value);
+      const tq = parseFloat(document.getElementById("s-tq").value);
+      const wr = parseFloat(document.getElementById("s-wr").value);
+      const useGa = document.getElementById("fzUseGa").checked;
+
+      document.getElementById("s-air-v").textContent = air.toFixed(1) + " K";
+      document.getElementById("s-proc-v").textContent = proc.toFixed(1) + " K";
+      document.getElementById("s-rpm-v").textContent = Math.round(rpm) + " rpm";
+      document.getElementById("s-tq-v").textContent = tq.toFixed(1) + " Nm";
+      document.getElementById("s-wr-v").textContent = Math.round(wr) + " min";
+      document.getElementById("fzModeLbl").textContent = useGa ? "GA-Optimised Sets (Active)" : "Hand-Crafted Sets (No EA)";
+      document.getElementById("fzModeLbl").style.color = useGa ? "#34d399" : "#fbbf24";
+
+      const res = await fetch("/api/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type: simType, air_temp: air, process_temp: proc, rpm, torque: tq, tool_wear: wr, use_ga: useGa })
+      });
+      const out = await res.json();
+      LAST_PRED = { out, tq, wr };
+
+      // Gauge
+      const pct = Math.min(100, Math.max(0, out.p_fail_pct));
+      document.getElementById("gaugeArc").style.strokeDashoffset = (283 - (283 * pct / 100)).toFixed(1);
+      document.getElementById("gaugePct").textContent = pct.toFixed(1) + "%";
+      document.getElementById("mlpClassPill").innerHTML = out.mlp_class
+        ? '<span class="pill pill-rose">MLP Class: Failure (1)</span>'
+        : '<span class="pill pill-green">MLP Class: Normal (0)</span>';
+
+      // Recommendation Card
+      const rc = document.getElementById("recCard");
+      rc.className = "pred-box rec-box act-" + out.action;
+      document.getElementById("recAction").textContent = out.action_label;
+      const descs = [
+        "Machine sensors are stable. Keep operating normally (Est. RM 0).",
+        "Elevated risk/stress detected. Schedule technician check at next break (Est. RM 150).",
+        "Critical failure risk! Stop machine & perform proactive maintenance now (Est. RM 500 vs RM 5,000 breakdown)."
+      ];
+      document.getElementById("recDesc").textContent = descs[out.action];
+      document.getElementById("recUrgVal").textContent = out.urgency.toFixed(1) + " / 100";
+      document.getElementById("recUrgPin").style.left = Math.min(100, Math.max(0, out.urgency)) + "%";
+
+      document.getElementById("feat-tdiff").textContent = out.temp_diff.toFixed(1) + " K";
+      document.getElementById("feat-pwr").textContent = out.power_w.toLocaleString() + " W";
+      document.getElementById("feat-os").textContent = out.overstrain.toLocaleString();
+
+      // Rule Bars (both Prediction & Fuzzy pages)
+      const rulesHtml = Object.entries(out.rules).map(([name, val]) => {
+        const col = name.includes("Critical") ? "#f43f5e" : name.includes("Moderate") ? "#f59e0b" : "#10b981";
+        return `<div class="rule-item"><div class="rule-meta"><span>${name}</span><strong style="color:${col};">${val.toFixed(1)}%</strong></div><div class="rule-track"><div class="rule-fill" style="width:${val}%; background:${col};"></div></div></div>`;
+      }).join("");
+      document.getElementById("predRulesBox").innerHTML = rulesHtml;
+      document.getElementById("fzRulesBox").innerHTML = rulesHtml;
+
+      // Fuzzy Studio Details
+      const m = out.memberships;
+      document.getElementById("fz-p-sub").textContent = `Current: ${out.p_fail_pct}% (Low ${m.p_low}% | Med ${m.p_med}% | High ${m.p_high}%)`;
+      document.getElementById("fz-w-sub").textContent = `Current: ${Math.round(wr)} min (Low ${m.w_low}% | High ${m.w_high}%)`;
+      document.getElementById("fz-t-sub").textContent = `Current: ${tq.toFixed(1)} Nm (Norm ${m.t_norm}% | High ${m.t_high}%)`;
+      document.getElementById("fzUrgPill").textContent = `Urgency: ${out.urgency.toFixed(1)} / 100 → ${out.action_label}`;
+
+      const p = out.params_used;
+      drawDarkMF("fzCanP", 0, 1, out.p_fail_pct / 100, [
+        { color: "#38bdf8", pts: [[0,1],[p[0],1],[p[1],0],[1,0]] },
+        { color: "#fbbf24", pts: [[0,0],[p[0],0],[p[1],1],[p[2],0],[1,0]] },
+        { color: "#fb7185", pts: [[0,0],[p[1],0],[p[2],1],[1,1]] }
+      ]);
+      drawDarkMF("fzCanW", 0, 260, wr, [
+        { color: "#38bdf8", pts: [[0,1],[p[3],1],[p[4],0],[260,0]] },
+        { color: "#fb7185", pts: [[0,0],[p[3],0],[p[4],1],[260,1]] }
+      ]);
+      drawDarkMF("fzCanT", 0, 80, tq, [
+        { color: "#38bdf8", pts: [[0,1],[p[5],1],[p[6],0],[80,0]] },
+        { color: "#fb7185", pts: [[0,0],[p[5],0],[p[6],1],[80,1]] }
+      ]);
+      drawDefuzzCanvas("fzCanOut", out.agg_curve, out.urgency);
+    }
+
+    function drawDarkMF(id, xMin, xMax, curX, curves) {
+      const c = document.getElementById(id), ctx = c.getContext("2d");
+      const W = c.width, H = c.height, pL = 28, pR = 14, pT = 14, pB = 24;
+      const pw = W - pL - pR, ph = H - pT - pB;
+      const tx = x => pL + ((x - xMin) / (xMax - xMin)) * pw;
+      const ty = y => pT + (1 - y) * ph;
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.strokeStyle = "rgba(148,163,184,0.2)"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(pL, pT); ctx.lineTo(pL, H - pB); ctx.lineTo(W - pR, H - pB); ctx.stroke();
+
+      curves.forEach(crv => {
+        ctx.strokeStyle = crv.color; ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        crv.pts.forEach(([x, y], i) => {
+          const px = tx(Math.min(xMax, Math.max(xMin, x))), py = ty(y);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+      });
+
+      const mx = tx(Math.min(xMax, Math.max(xMin, curX)));
+      ctx.save(); ctx.strokeStyle = "#ffffff"; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(mx, pT); ctx.lineTo(mx, H - pB); ctx.stroke(); ctx.restore();
+
+      ctx.fillStyle = "#94a3b8"; ctx.font = "11px Inter, Segoe UI";
+      ctx.textAlign = "left"; ctx.fillText(String(xMin), pL, H - 7);
+      ctx.textAlign = "right"; ctx.fillText(String(xMax), W - pR, H - 7);
+    }
+
+    function drawDefuzzCanvas(id, agg, centroid) {
+      const c = document.getElementById(id), ctx = c.getContext("2d");
+      const W = c.width, H = c.height, pL = 32, pR = 16, pT = 18, pB = 26;
+      const pw = W - pL - pR, ph = H - pT - pB;
+      const tx = x => pL + (x / 100) * pw;
+      const ty = y => pT + (1 - y) * ph;
+
+      ctx.clearRect(0, 0, W, H);
+      // Cutoff guides at 35 & 65
+      [35, 65].forEach(cut => {
+        ctx.save(); ctx.strokeStyle = "rgba(148,163,184,0.28)"; ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(tx(cut), pT); ctx.lineTo(tx(cut), H - pB); ctx.stroke(); ctx.restore();
+      });
+      ctx.strokeStyle = "rgba(148,163,184,0.25)"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(pL, pT); ctx.lineTo(pL, H - pB); ctx.lineTo(W - pR, H - pB); ctx.stroke();
+
+      // Shaded aggregated Mamdani output
+      const grad = ctx.createLinearGradient(pL, 0, W - pR, 0);
+      grad.addColorStop(0, "rgba(16,185,129,0.55)");
+      grad.addColorStop(0.5, "rgba(245,158,11,0.55)");
+      grad.addColorStop(1, "rgba(244,63,94,0.65)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(tx(0), ty(0));
+      agg.forEach((val, idx) => ctx.lineTo(tx(idx * 2), ty(val)));
+      ctx.lineTo(tx(100), ty(0));
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2;
+      ctx.beginPath();
+      agg.forEach((val, idx) => { if (idx === 0) ctx.moveTo(tx(0), ty(val)); else ctx.lineTo(tx(idx * 2), ty(val)); });
+      ctx.stroke();
+
+      // Centroid Marker
+      const cx = tx(centroid);
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(cx, pT); ctx.lineTo(cx, H - pB); ctx.stroke();
+      ctx.fillStyle = "#fff"; ctx.font = "bold 11.5px Inter, Segoe UI"; ctx.textAlign = "center";
+      ctx.fillText(`Centroid = ${centroid.toFixed(1)}`, Math.min(W - 55, Math.max(55, cx)), 12);
+
+      ctx.fillStyle = "#94a3b8"; ctx.font = "11px Inter, Segoe UI";
+      ctx.textAlign = "center";
+      [0, 35, 65, 100].forEach(v => ctx.fillText(String(v), tx(v), H - 8));
+    }
+
+    // ================= MACHINE ANALYTICS =================
+    ["an-search", "an-type", "an-action", "an-status", "an-sort", "an-tq", "an-wr"].forEach(id => {
+      document.getElementById(id).addEventListener("input", fetchAnalytics);
+    });
+    document.getElementById("anResetBtn").addEventListener("click", () => {
+      document.getElementById("an-search").value = "";
+      document.getElementById("an-type").value = "ALL";
+      document.getElementById("an-action").value = "ALL";
+      document.getElementById("an-status").value = "ALL";
+      document.getElementById("an-sort").value = "urgency";
+      document.getElementById("an-tq").value = 0;
+      document.getElementById("an-wr").value = 0;
+      fetchAnalytics();
+    });
+
+    async function fetchAnalytics() {
+      const q = new URLSearchParams({
+        search: document.getElementById("an-search").value,
+        type: document.getElementById("an-type").value,
+        action: document.getElementById("an-action").value,
+        status: document.getElementById("an-status").value,
+        sort: document.getElementById("an-sort").value,
+        min_torque: document.getElementById("an-tq").value,
+        min_wear: document.getElementById("an-wr").value
+      });
+      document.getElementById("an-tq-val").textContent = q.get("min_torque") + " Nm";
+      document.getElementById("an-wr-val").textContent = q.get("min_wear") + " min";
+
+      const res = await fetch("/api/machines?" + q.toString());
+      const data = await res.json();
+      const s = data.summary;
+      document.getElementById("an-cnt").textContent = s.count.toLocaleString();
+      document.getElementById("an-fails").textContent = `${s.failures} (${s.failure_rate}%)`;
+      document.getElementById("an-avgs").textContent = `${s.avg_torque} Nm / ${s.avg_wear}m`;
+      document.getElementById("an-cost").textContent = `${fmtRM(s.hybrid_cost)} vs ${fmtRM(s.reactive_cost)}`;
+
+      document.getElementById("anBody").innerHTML = data.rows.map(r => `
+        <tr>
+          <td><strong>${r.id}</strong></td><td>${r.type}</td><td>${r.temp_diff} K</td><td>${r.rpm}</td>
+          <td>${r.torque} Nm</td><td>${r.tool_wear} m</td><td>${r.p_fail}%</td><td><strong>${r.urgency}</strong></td>
+          <td>${ACT_PILL[r.action]}</td>
+          <td>${r.actual_failure ? '<span class="pill pill-rose">Failed</span>' : '<span class="pill pill-green">Normal</span>'}</td>
+          <td><button class="btn btn-sm" onclick="inspectMachine('${r.type}',${r.air_temp},${r.process_temp},${r.rpm},${r.torque},${r.tool_wear})">Test</button></td>
+        </tr>
+      `).join("");
+    }
+
+    // ================= LIVE GA OPTIMISER =================
+    [["ga-pop","ga-pop-v",""],["ga-gen","ga-gen-v",""],["ga-cx","ga-cx-v",""],["ga-mut","ga-mut-v",""]].forEach(([i,v]) => {
+      document.getElementById(i).addEventListener("input", () => {
+        const val = parseFloat(document.getElementById(i).value);
+        document.getElementById(v).textContent = i.includes("cx") || i.includes("mut") ? val.toFixed(2) : Math.round(val);
+      });
+    });
+
+    document.getElementById("runGaBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("runGaBtn");
+      const st = document.getElementById("gaRunStatus");
+      btn.disabled = true; btn.textContent = "Evolving Population in Python...";
+      st.textContent = "Running real 7-gene Genetic Algorithm on 8,000 Fold 5 training machines...";
+
+      const res = await fetch("/api/run_ga", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          pop_size: parseInt(document.getElementById("ga-pop").value),
+          n_gen: parseInt(document.getElementById("ga-gen").value),
+          cx_rate: parseFloat(document.getElementById("ga-cx").value),
+          mut_rate: parseFloat(document.getElementById("ga-mut").value),
+          seed: Math.floor(Math.random() * 900) + 100
+        })
+      });
+      const out = await res.json();
+      document.getElementById("ga-best-tr").textContent = fmtRM(out.best_train_cost);
+      document.getElementById("ga-best-te").textContent = fmtRM(out.test_cost);
+      document.getElementById("ga-missed").textContent = out.test_missed + " / 68";
+      document.getElementById("ga-time").textContent = out.elapsed_sec + "s";
+      renderGaParams(out.best_params);
+      renderGaChart(out.generations, out.history_k, null, `Live GA Run (${out.elapsed_sec}s)`);
+
+      st.textContent = `Completed in ${out.elapsed_sec}s — Unseen Fold 5 Test Cost: ${fmtRM(out.test_cost)}`;
+      btn.disabled = false; btn.textContent = "Start Live GA Optimisation";
+    });
+
+    // ================= CSV UPLOAD & BATCH SCORING =================
+    document.getElementById("csvDrop").addEventListener("click", () => document.getElementById("csvInput").click());
+    document.getElementById("dlSampleBtn").addEventListener("click", () => {
+      const header = "Product ID,Type,Air temperature [K],Process temperature [K],Rotational speed [rpm],Torque [Nm],Tool wear [min]\n";
+      const sample = [
+        "M14860,M,298.1,308.6,1551,42.8,10",
+        "L47201,L,300.5,310.1,1410,51.2,202",
+        "L47999,L,302.4,310.6,1315,63.5,228",
+        "H29412,H,298.8,309.4,1620,35.4,45",
+        "M15110,M,301.2,310.0,1360,56.8,185"
+      ].join("\n");
+      const blob = new Blob([header + sample], { type: "text/csv" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = "sample_cnc_machines.csv"; a.click();
+    });
+
+    document.getElementById("csvInput").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      e.target.value = "";
+      const text = await file.text();
+      const lines = text.trim().split(/\r?\n/);
+      const headers = lines[0].split(",").map(h => h.trim());
+      const rows = lines.slice(1).filter(Boolean).map(line => {
+        const vals = line.split(",");
+        const obj = {};
+        headers.forEach((h, i) => obj[h] = (vals[i] || "").trim());
+        return obj;
+      });
+      const res = await fetch("/api/batch_predict", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ rows })
+      });
+      const out = await res.json();
+      if (out.error) {
+        document.getElementById("batchResultBox").innerHTML = `<span class="pill pill-rose">${out.error}</span>`;
+        return;
+      }
+      document.getElementById("batchResultBox").innerHTML = `
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+          <span class="pill pill-blue">Scored: ${out.total} rows</span>
+          <span class="pill pill-green">No Action: ${out.counts[0]}</span>
+          <span class="pill pill-amber">Inspect: ${out.counts[1]}</span>
+          <span class="pill pill-rose">Immediate: ${out.counts[2]}</span>
+        </div>
+        <div class="tbl-wrap" style="max-height:190px; overflow-y:auto;">
+          <table>
+            <thead><tr><th>ID</th><th>Tier</th><th>Torque</th><th>Wear</th><th>MLP Risk</th><th>Urgency</th><th>Action</th></tr></thead>
+            <tbody>${out.scored.map(r => `<tr><td>${r.id}</td><td>${r.type}</td><td>${r.torque}</td><td>${r.tool_wear}</td><td>${r.p_fail}%</td><td>${r.urgency}</td><td>${ACT_PILL[r.action]}</td></tr>`).join("")}</tbody>
+          </table>
+        </div>
+      `;
+    });
+
+    function renderOverviewTable(mode) {
+      const isImm = mode === "imm";
+      document.getElementById("ovTabImm").classList.toggle("btn-primary", isImm);
+      document.getElementById("ovTabInsp").classList.toggle("btn-primary", !isImm);
+      const list = isImm ? DASH.top_risk : (DASH.top_inspect || []);
+      const riskCol = isImm ? "#fb7185" : "#fbbf24";
+      document.getElementById("ovTopBody").innerHTML = list.map(r => `
+        <tr>
+          <td><strong>${r.id}</strong></td><td>${r.type}</td><td>${r.torque} Nm</td><td>${r.tool_wear} min</td><td>${r.temp_diff} K</td>
+          <td><strong style="color:${riskCol};">${r.p_fail}%</strong></td><td><strong>${r.urgency}</strong></td><td>${ACT_PILL[r.action]}</td>
+          <td><button class="btn btn-sm" onclick="inspectMachine('${r.type}',${r.air_temp},${r.process_temp},${r.rpm},${r.torque},${r.tool_wear})">Inspect &rarr;</button></td>
+        </tr>
+      `).join("");
+    }
+
+    init();
+  </script>
+</body>
+</html>
