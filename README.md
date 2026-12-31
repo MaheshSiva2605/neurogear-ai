@@ -10,7 +10,6 @@
 
 **BAXI 2123 Computational Intelligence — Group NeuroGear**
 *Faculty of Artificial Intelligence & Cyber Security (FAIX), Universiti Teknikal Malaysia Melaka (UTeM)*
-*Supervised by **Ts. Dr. Khaled Cesar Al-Saih***
 
 </div>
 
@@ -82,7 +81,7 @@ Evaluated honestly across **5-fold Stratified Cross-Validation** (`10,000` sampl
 
 All charts, filters, predictions, fuzzy inference curves, and GA runs are powered live by `server.py` (using only Python's standard `http.server` + `NumPy`, `pandas`, and `scikit-learn`):
 
-1. **Keynote Launch Showcase** — Interactive neural constellation, live CNC telemetry heartbeat, and clickable team cards jumping straight to each AI module.
+1. **Keynote Launch Showcase** — Interactive neural constellation, live CNC telemetry heartbeat, and clickable AI module cards jumping straight to each AI module.
 2. **Overview Dashboard** — Real-time KPIs, Tool Wear Failure Risk Curve, Failure Mode Donut, Risk Distribution, and Immediate/Inspection Priority Switcher.
 3. **Machine Analytics** — Searchable, filterable, sortable explorer across all 10,000 UCI records with live slice RM cost calculations.
 4. **Failure Prediction** — Real-time sensor simulator with animated probability gauge, physical stress indicators (`Temp Diff`, `Power W`, `Overstrain`), and clear separation between MLP output and Fuzzy+GA action.
@@ -112,17 +111,6 @@ python server.py
 ### Cloud Deployment (Render)
 * **Build Command:** `pip install -r requirements.txt && python server.py --build-cache`
 * **Start Command:** `python server.py`
-
----
-
-## Team NeuroGear
-
-| Member | Matric No. | Module | Main Responsibility |
-|---|---|---|---|
-| **Rubiggah A/P S Mageswaran** | `B152520072` | Dataset | Prepare the dataset and input features |
-| **Samitha A/P Patchamuthu** | `B152520073` | Neural Network | Build and test the MLP model |
-| **Mahesh A/L Paramasiva Thaver** | `B152520026` | Fuzzy Logic | Create the fuzzy sets, rules and maintenance actions |
-| **Yuvanraaj A/L Subramaniam** | `B152520081` | Genetic Algorithm | Tune the fuzzy settings and help connect the full system |
 
 ---
 
